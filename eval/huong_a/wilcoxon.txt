@@ -1,0 +1,102 @@
+--- band_pconv/normal vs b2 ---
+real20       psnr         n=20   mean diff (band_pconv - b2) = +0.3296  band_pconv tốt hơn ở  65.0% ảnh  p = 0.05317
+real20       ssim         n=20   mean diff (band_pconv - b2) = +0.0023  band_pconv tốt hơn ở  55.0% ảnh  p = 0.3884
+real20       psnr_strong  n=19   mean diff (band_pconv - b2) = -0.1028  band_pconv tốt hơn ở  31.6% ảnh  p = 0.418
+real20       psnr_band    n=19   mean diff (band_pconv - b2) = +0.6983  band_pconv tốt hơn ở  84.2% ảnh  p = 0.001171  *
+real20       psnr_weak    n=20   mean diff (band_pconv - b2) = +0.6789  band_pconv tốt hơn ở  75.0% ảnh  p = 0.002712  *
+real20       psnr_none    n=17   mean diff (band_pconv - b2) = +0.9173  band_pconv tốt hơn ở  70.6% ảnh  p = 0.02322  *
+real20       psnr_mid     n=20   mean diff (band_pconv - b2) = +0.3291  band_pconv tốt hơn ở  65.0% ảnh  p = 0.03277  *
+real20       psnr_heavy   n=18   mean diff (band_pconv - b2) = -0.0797  band_pconv tốt hơn ở  33.3% ảnh  p = 0.5509
+real20       gain         n=20   mean diff (band_pconv - b2) = +0.0255  band_pconv tốt hơn ở  65.0% ảnh  p = 0.01531  *
+real20       psnr_affine  n=20   mean diff (band_pconv - b2) = +0.1543  band_pconv tốt hơn ở  60.0% ảnh  p = 0.1536
+sir_wild     psnr         n=55   mean diff (band_pconv - b2) = +0.0097  band_pconv tốt hơn ở  38.2% ảnh  p = 0.3567
+sir_wild     ssim         n=55   mean diff (band_pconv - b2) = +0.0010  band_pconv tốt hơn ở  49.1% ảnh  p = 0.5297
+sir_wild     psnr_strong  n=47   mean diff (band_pconv - b2) = -0.1692  band_pconv tốt hơn ở  38.3% ảnh  p = 0.1244
+sir_wild     psnr_band    n=47   mean diff (band_pconv - b2) = +0.0232  band_pconv tốt hơn ở  44.7% ảnh  p = 0.8709
+sir_wild     psnr_weak    n=55   mean diff (band_pconv - b2) = +0.1155  band_pconv tốt hơn ở  43.6% ảnh  p = 0.808
+sir_wild     psnr_none    n=51   mean diff (band_pconv - b2) = +0.4141  band_pconv tốt hơn ở  56.9% ảnh  p = 0.07044
+sir_wild     psnr_mid     n=55   mean diff (band_pconv - b2) = -0.0695  band_pconv tốt hơn ở  38.2% ảnh  p = 0.1593
+sir_wild     psnr_heavy   n=23   mean diff (band_pconv - b2) = -0.0502  band_pconv tốt hơn ở  47.8% ảnh  p = 0.41
+sir_wild     gain         n=55   mean diff (band_pconv - b2) = +0.0071  band_pconv tốt hơn ở  61.8% ảnh  p = 0.03264  *
+sir_wild     psnr_affine  n=55   mean diff (band_pconv - b2) = -0.0577  band_pconv tốt hơn ở  41.8% ảnh  p = 0.4712
+sir_solid    psnr         n=200  mean diff (band_pconv - b2) = -0.1653  band_pconv tốt hơn ở  36.0% ảnh  p = 2.138e-07  *
+sir_solid    ssim         n=200  mean diff (band_pconv - b2) = -0.0027  band_pconv tốt hơn ở  21.5% ảnh  p = 1.455e-21  *
+sir_solid    psnr_strong  n=190  mean diff (band_pconv - b2) = -0.3236  band_pconv tốt hơn ở  33.2% ảnh  p = 1.53e-10  *
+sir_solid    psnr_band    n=190  mean diff (band_pconv - b2) = -0.1254  band_pconv tốt hơn ở  44.7% ảnh  p = 0.001421  *
+sir_solid    psnr_weak    n=200  mean diff (band_pconv - b2) = -0.0588  band_pconv tốt hơn ở  48.0% ảnh  p = 0.2632
+sir_solid    psnr_none    n=165  mean diff (band_pconv - b2) = -0.0788  band_pconv tốt hơn ở  44.2% ảnh  p = 0.08213
+sir_solid    psnr_mid     n=200  mean diff (band_pconv - b2) = -0.1483  band_pconv tốt hơn ở  37.0% ảnh  p = 4.478e-06  *
+sir_solid    psnr_heavy   n=26   mean diff (band_pconv - b2) = +0.5254  band_pconv tốt hơn ở  57.7% ảnh  p = 0.07957
+sir_solid    gain         n=200  mean diff (band_pconv - b2) = +0.0072  band_pconv tốt hơn ở  75.0% ảnh  p = 5.63e-16  *
+sir_solid    psnr_affine  n=200  mean diff (band_pconv - b2) = -0.1137  band_pconv tốt hơn ở  39.5% ảnh  p = 4.274e-06  *
+sir_postcard psnr         n=199  mean diff (band_pconv - b2) = +0.3317  band_pconv tốt hơn ở  53.3% ảnh  p = 0.001869  *
+sir_postcard ssim         n=199  mean diff (band_pconv - b2) = +0.0048  band_pconv tốt hơn ở  57.3% ảnh  p = 2.651e-06  *
+sir_postcard psnr_strong  n=199  mean diff (band_pconv - b2) = -0.2786  band_pconv tốt hơn ở  33.2% ảnh  p = 3.708e-07  *
+sir_postcard psnr_band    n=199  mean diff (band_pconv - b2) = +0.8157  band_pconv tốt hơn ở  77.9% ảnh  p = 1.708e-20  *
+sir_postcard psnr_weak    n=199  mean diff (band_pconv - b2) = +0.8200  band_pconv tốt hơn ở  77.4% ảnh  p = 1.594e-20  *
+sir_postcard psnr_none    n=188  mean diff (band_pconv - b2) = +0.9590  band_pconv tốt hơn ở  75.5% ảnh  p = 3.909e-14  *
+sir_postcard psnr_mid     n=199  mean diff (band_pconv - b2) = +0.3323  band_pconv tốt hơn ở  54.8% ảnh  p = 0.00144  *
+sir_postcard psnr_heavy   n=46   mean diff (band_pconv - b2) = -1.4969  band_pconv tốt hơn ở   8.7% ảnh  p = 2.83e-10  *
+sir_postcard gain         n=199  mean diff (band_pconv - b2) = +0.0246  band_pconv tốt hơn ở  97.0% ảnh  p = 1.77e-33  *
+sir_postcard psnr_affine  n=199  mean diff (band_pconv - b2) = -0.0985  band_pconv tốt hơn ở  34.7% ảnh  p = 1.192e-05  *
+ALL          psnr         n=474  mean diff (band_pconv - b2) = +0.0846  band_pconv tốt hơn ở  44.7% ảnh  p = 0.5058
+ALL          ssim         n=474  mean diff (band_pconv - b2) = +0.0011  band_pconv tốt hơn ở  41.1% ảnh  p = 0.09142
+ALL          psnr_strong  n=455  mean diff (band_pconv - b2) = -0.2788  band_pconv tốt hơn ở  33.6% ảnh  p = 2.426e-16  *
+ALL          psnr_band    n=455  mean diff (band_pconv - b2) = +0.3360  band_pconv tốt hơn ở  60.9% ảnh  p = 1.584e-09  *
+ALL          psnr_weak    n=474  mean diff (band_pconv - b2) = +0.3615  band_pconv tốt hơn ở  61.0% ảnh  p = 6.817e-13  *
+ALL          psnr_none    n=421  mean diff (band_pconv - b2) = +0.4846  band_pconv tốt hơn ở  60.8% ảnh  p = 1.899e-08  *
+ALL          psnr_mid     n=474  mean diff (band_pconv - b2) = +0.0828  band_pconv tốt hơn ở  45.8% ảnh  p = 0.6455
+ALL          psnr_heavy   n=113  mean diff (band_pconv - b2) = -0.5114  band_pconv tốt hơn ở  31.9% ảnh  p = 0.0001018  *
+ALL          gain         n=474  mean diff (band_pconv - b2) = +0.0153  band_pconv tốt hơn ở  82.3% ảnh  p = 5.501e-51  *
+ALL          psnr_affine  n=474  mean diff (band_pconv - b2) = -0.0895  band_pconv tốt hơn ở  38.6% ảnh  p = 1.69e-08  *
+--- pretrain/normal vs b2 ---
+real20       psnr         n=20   mean diff (pretrain - b2) = -0.3485  pretrain tốt hơn ở  45.0% ảnh  p = 0.2943
+real20       ssim         n=20   mean diff (pretrain - b2) = -0.0106  pretrain tốt hơn ở  25.0% ảnh  p = 0.01362  *
+real20       psnr_strong  n=19   mean diff (pretrain - b2) = -1.1465  pretrain tốt hơn ở  21.1% ảnh  p = 0.00618  *
+real20       psnr_band    n=19   mean diff (pretrain - b2) = +0.3702  pretrain tốt hơn ở  52.6% ảnh  p = 0.5678
+real20       psnr_weak    n=20   mean diff (pretrain - b2) = +0.4307  pretrain tốt hơn ở  55.0% ảnh  p = 0.33
+real20       psnr_none    n=17   mean diff (pretrain - b2) = +0.8799  pretrain tốt hơn ở  64.7% ảnh  p = 0.1743
+real20       psnr_mid     n=20   mean diff (pretrain - b2) = -0.4347  pretrain tốt hơn ở  45.0% ảnh  p = 0.1769
+real20       psnr_heavy   n=18   mean diff (pretrain - b2) = -0.9004  pretrain tốt hơn ở  22.2% ảnh  p = 0.1415
+real20       gain         n=20   mean diff (pretrain - b2) = +0.0571  pretrain tốt hơn ở  75.0% ảnh  p = 0.001432  *
+real20       psnr_affine  n=20   mean diff (pretrain - b2) = -0.2325  pretrain tốt hơn ở  45.0% ảnh  p = 0.5217
+sir_wild     psnr         n=55   mean diff (pretrain - b2) = -1.0410  pretrain tốt hơn ở  23.6% ảnh  p = 6.897e-05  *
+sir_wild     ssim         n=55   mean diff (pretrain - b2) = -0.0212  pretrain tốt hơn ở   9.1% ảnh  p = 3.487e-09  *
+sir_wild     psnr_strong  n=47   mean diff (pretrain - b2) = -0.2730  pretrain tốt hơn ở  36.2% ảnh  p = 0.02495  *
+sir_wild     psnr_band    n=47   mean diff (pretrain - b2) = -0.2352  pretrain tốt hơn ở  38.3% ảnh  p = 0.1353
+sir_wild     psnr_weak    n=55   mean diff (pretrain - b2) = -1.2374  pretrain tốt hơn ở  29.1% ảnh  p = 0.0001686  *
+sir_wild     psnr_none    n=51   mean diff (pretrain - b2) = -1.8985  pretrain tốt hơn ở  25.5% ảnh  p = 0.0005618  *
+sir_wild     psnr_mid     n=55   mean diff (pretrain - b2) = -1.0423  pretrain tốt hơn ở  25.5% ảnh  p = 0.0001048  *
+sir_wild     psnr_heavy   n=23   mean diff (pretrain - b2) = -0.8843  pretrain tốt hơn ở  39.1% ảnh  p = 0.0802
+sir_wild     gain         n=55   mean diff (pretrain - b2) = -0.0315  pretrain tốt hơn ở  20.0% ảnh  p = 1.596e-05  *
+sir_wild     psnr_affine  n=55   mean diff (pretrain - b2) = -1.0034  pretrain tốt hơn ở  14.5% ảnh  p = 1.176e-06  *
+sir_solid    psnr         n=200  mean diff (pretrain - b2) = -0.1029  pretrain tốt hơn ở  45.0% ảnh  p = 0.03294  *
+sir_solid    ssim         n=200  mean diff (pretrain - b2) = -0.0085  pretrain tốt hơn ở  11.0% ảnh  p = 1.987e-23  *
+sir_solid    psnr_strong  n=190  mean diff (pretrain - b2) = +0.1350  pretrain tốt hơn ở  50.5% ảnh  p = 0.7724
+sir_solid    psnr_band    n=190  mean diff (pretrain - b2) = +0.0883  pretrain tốt hơn ở  50.0% ảnh  p = 0.7117
+sir_solid    psnr_weak    n=200  mean diff (pretrain - b2) = -0.4098  pretrain tốt hơn ở  33.5% ảnh  p = 1.095e-08  *
+sir_solid    psnr_none    n=165  mean diff (pretrain - b2) = -2.3910  pretrain tốt hơn ở  18.8% ảnh  p = 9.341e-18  *
+sir_solid    psnr_mid     n=200  mean diff (pretrain - b2) = -0.0435  pretrain tốt hơn ở  45.5% ảnh  p = 0.1496
+sir_solid    psnr_heavy   n=26   mean diff (pretrain - b2) = -1.8819  pretrain tốt hơn ở  11.5% ảnh  p = 2.271e-05  *
+sir_solid    gain         n=200  mean diff (pretrain - b2) = -0.0117  pretrain tốt hơn ở  43.5% ảnh  p = 1.766e-05  *
+sir_solid    psnr_affine  n=200  mean diff (pretrain - b2) = -0.5795  pretrain tốt hơn ở  29.0% ảnh  p = 1.033e-10  *
+sir_postcard psnr         n=199  mean diff (pretrain - b2) = -0.5712  pretrain tốt hơn ở  25.6% ảnh  p = 9.714e-11  *
+sir_postcard ssim         n=199  mean diff (pretrain - b2) = -0.0230  pretrain tốt hơn ở   4.5% ảnh  p = 3.26e-33  *
+sir_postcard psnr_strong  n=199  mean diff (pretrain - b2) = -0.8891  pretrain tốt hơn ở  18.6% ảnh  p = 4.278e-20  *
+sir_postcard psnr_band    n=199  mean diff (pretrain - b2) = -0.3737  pretrain tốt hơn ở  32.7% ảnh  p = 1.071e-05  *
+sir_postcard psnr_weak    n=199  mean diff (pretrain - b2) = -0.5535  pretrain tốt hơn ở  40.2% ảnh  p = 0.0003012  *
+sir_postcard psnr_none    n=188  mean diff (pretrain - b2) = -0.2337  pretrain tốt hơn ở  49.5% ảnh  p = 0.5989
+sir_postcard psnr_mid     n=199  mean diff (pretrain - b2) = -0.5524  pretrain tốt hơn ở  20.6% ảnh  p = 1.525e-11  *
+sir_postcard psnr_heavy   n=46   mean diff (pretrain - b2) = -1.9120  pretrain tốt hơn ở  26.1% ảnh  p = 5.38e-06  *
+sir_postcard gain         n=199  mean diff (pretrain - b2) = +0.0138  pretrain tốt hơn ở  65.3% ảnh  p = 7.149e-10  *
+sir_postcard psnr_affine  n=199  mean diff (pretrain - b2) = -0.6884  pretrain tốt hơn ở  20.1% ảnh  p = 3.086e-24  *
+ALL          psnr         n=474  mean diff (pretrain - b2) = -0.4187  pretrain tốt hơn ở  34.4% ảnh  p = 2.799e-13  *
+ALL          ssim         n=474  mean diff (pretrain - b2) = -0.0161  pretrain tốt hơn ở   8.6% ảnh  p = 5.94e-65  *
+ALL          psnr_strong  n=455  mean diff (pretrain - b2) = -0.4086  pretrain tốt hơn ở  33.8% ảnh  p = 3.821e-13  *
+ALL          psnr_band    n=455  mean diff (pretrain - b2) = -0.1354  pretrain tốt hơn ở  41.3% ảnh  p = 0.00131  *
+ALL          psnr_weak    n=474  mean diff (pretrain - b2) = -0.5307  pretrain tốt hơn ở  36.7% ảnh  p = 2.132e-12  *
+ALL          psnr_none    n=421  mean diff (pretrain - b2) = -1.2359  pretrain tốt hơn ở  35.2% ảnh  p = 2.095e-12  *
+ALL          psnr_mid     n=474  mean diff (pretrain - b2) = -0.3896  pretrain tốt hơn ở  32.7% ảnh  p = 3.149e-12  *
+ALL          psnr_heavy   n=113  mean diff (pretrain - b2) = -1.5348  pretrain tốt hơn ở  24.8% ảnh  p = 4.591e-10  *
+ALL          gain         n=474  mean diff (pretrain - b2) = -0.0004  pretrain tốt hơn ở  51.3% ảnh  p = 0.8911
+ALL          psnr_affine  n=474  mean diff (pretrain - b2) = -0.6598  pretrain tốt hơn ở  24.3% ảnh  p = 1.397e-36  *

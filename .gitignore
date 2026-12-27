@@ -1,0 +1,16 @@
+﻿
+# RAGNet & Workspace Excludes
+data/
+datasets/
+checkpoints/
+outputs/
+logs/
+.venv/
+__pycache__/
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+
+docx/
+zip/

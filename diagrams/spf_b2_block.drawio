@@ -1,0 +1,340 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="spf-b2-block" name="④ Nhánh ngữ nghĩa SPF — Phiên bản B2">
+    <mxGraphModel dx="1720" dy="730" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="650" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="spf_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f3f8ff;strokeColor=#1e6091;strokeWidth=1.5;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=6;fontColor=#1e3a8a;" value="④ Nhánh ngữ nghĩa SPF — Phiên bản B2 (ConvNeXt-T 3 stage đóng băng: 12,35M | SemFusion học được: 2,85M)" vertex="1">
+          <mxGeometry height="555" width="1640" x="20" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="left_panel" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontSize=11.5;fontStyle=1;verticalAlign=top;spacingTop=5;fontColor=#1e293b;" value="Kiến trúc ghép song song trên 3 stage (B2)" vertex="1">
+          <mxGeometry height="502" width="1030" x="36" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="in_img" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="&lt;b&gt;Ảnh vào&lt;/b&gt;&lt;br&gt;(BGR → RGB,&lt;br&gt;chuẩn ImageNet)" vertex="1">
+          <mxGeometry height="68" width="120" x="50" y="224" as="geometry" />
+        </mxCell>
+        <mxCell id="cn_frame" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#eef2f6;strokeColor=#64748b;strokeWidth=1.2;fontSize=10.5;fontStyle=1;verticalAlign=top;spacingTop=4;fontColor=#334155;" value="ConvNeXt-T đóng băng (stem → stage2, chế độ eval, 12,35M)" vertex="1">
+          <mxGeometry height="96" width="860" x="190" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="cn_stem" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="ConvNeXt-T&lt;br&gt;Stem + Stage 0" vertex="1">
+          <mxGeometry height="50" width="155" x="206" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="&lt;b&gt;c&lt;sub&gt;1&lt;/sub&gt;&lt;/b&gt; (1/4, 96)" vertex="1">
+          <mxGeometry height="50" width="120" x="450" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="cn_s1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="Stage 1" vertex="1">
+          <mxGeometry height="50" width="75" x="592" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="&lt;b&gt;c&lt;sub&gt;2&lt;/sub&gt;&lt;/b&gt; (1/8, 192)" vertex="1">
+          <mxGeometry height="50" width="120" x="690" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="cn_s2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="Stage 2" vertex="1">
+          <mxGeometry height="50" width="75" x="832" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="&lt;b&gt;c&lt;sub&gt;3&lt;/sub&gt;&lt;/b&gt; (1/16, 384)" vertex="1">
+          <mxGeometry height="50" width="110" x="928" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="pyr_mid" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;Pyramid (1 khối)&lt;/b&gt;&lt;br&gt;→ &lt;b&gt;P&lt;sub&gt;sem&lt;/sub&gt;&lt;/b&gt; (64, 1/4)  (3.28)" vertex="1">
+          <mxGeometry height="58" width="175" x="225" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="x1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="&lt;b&gt;x&lt;sub&gt;1&lt;/sub&gt;&lt;/b&gt; (1/1, 64)" vertex="1">
+          <mxGeometry height="50" width="98" x="206" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="x2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="&lt;b&gt;x&lt;sub&gt;2&lt;/sub&gt;&lt;/b&gt; (1/2, 128)" vertex="1">
+          <mxGeometry height="50" width="102" x="324" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="x3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="&lt;b&gt;x&lt;sub&gt;3&lt;/sub&gt;&lt;/b&gt; (1/4, 256)" vertex="1">
+          <mxGeometry height="50" width="120" x="450" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="x4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="&lt;b&gt;x&lt;sub&gt;4&lt;/sub&gt;&lt;/b&gt; (1/8, 512)" vertex="1">
+          <mxGeometry height="50" width="120" x="690" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="x5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="&lt;b&gt;x&lt;sub&gt;5&lt;/sub&gt;&lt;/b&gt; (1/16, 512)" vertex="1">
+          <mxGeometry height="50" width="110" x="928" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_gr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;align=left;spacingLeft=10;spacingRight=8;fontSize=10.5;" value="&lt;b&gt;G&lt;sub&gt;R&lt;/sub&gt; (Trao đổi hai chiều — 1.487.520 ≈ 1,49M tham số):&lt;/b&gt;&lt;br&gt;• ConvNeXt-T chạy xen kẽ với VGG-19 trên ảnh quan sát &lt;i&gt;I&lt;/i&gt;&lt;br&gt;• Có &lt;b&gt;Adapter ×2&lt;/b&gt; (VGG → backbone) tại 1/4 và 1/8; không đặt ở 1/16&lt;br&gt;• Tối ưu nhóm &lt;i&gt;sem&lt;/i&gt; với tốc độ học &lt;i&gt;lr = 10&lt;sup&gt;-4&lt;/sup&gt;&lt;/i&gt;" vertex="1">
+          <mxGeometry height="114" width="490" x="50" y="424" as="geometry" />
+        </mxCell>
+        <mxCell id="mode_gt" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#3b82f6;align=left;spacingLeft=10;spacingRight=8;fontSize=10.5;" value="&lt;b&gt;G&lt;sub&gt;T&lt;/sub&gt; (Một chiều, dùng chung — 1.362.816 ≈ 1,36M tham số):&lt;/b&gt;&lt;br&gt;• Backbone trích sẵn (c&lt;sub&gt;1&lt;/sub&gt;, c&lt;sub&gt;2&lt;/sub&gt;, c&lt;sub&gt;3&lt;/sub&gt;) rồi hợp nhất 1 chiều vào VGG&lt;br&gt;• Chạy trên &lt;b&gt;R̂&lt;/b&gt; (&lt;i&gt;có gradient&lt;/i&gt; về G&lt;sub&gt;R&lt;/sub&gt;) và trên &lt;b&gt;I&lt;/b&gt; (&lt;i&gt;no_grad&lt;/i&gt;)&lt;br&gt;• Dùng chung 1 bộ &lt;b&gt;SemFusion&lt;/b&gt; cho cả E&lt;sub&gt;I&lt;/sub&gt; và E&lt;sub&gt;R&lt;/sub&gt;; không có Adapter" vertex="1">
+          <mxGeometry height="114" width="492" x="558" y="424" as="geometry" />
+        </mxCell>
+        <mxCell id="right_panel" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontSize=11.5;fontStyle=1;verticalAlign=top;spacingTop=5;fontColor=#1e293b;" value="Chi tiết cấu trúc 3 khối học được (SemFusion)" vertex="1">
+          <mxGeometry height="502" width="556" x="1086" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="fuse_det" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontSize=11.5;fontStyle=1;verticalAlign=top;spacingTop=5;fontColor=#1e293b;" value="Khối Fuse (3.26) — Hợp nhất ngang (×3) &amp;amp; dọc (×2)" vertex="1">
+          <mxGeometry height="158" width="524" x="1102" y="86" as="geometry" />
+        </mxCell>
+        <mxCell id="f_inc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="↑c → GN&lt;sub&gt;1&lt;/sub&gt;" vertex="1">
+          <mxGeometry height="40" width="88" x="1116" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f_inf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="F → GN&lt;sub&gt;1&lt;/sub&gt;" vertex="1">
+          <mxGeometry height="40" width="88" x="1116" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="f_w" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;W&lt;/b&gt; (Conv 1×1, 0-init)" vertex="1">
+          <mxGeometry height="42" width="145" x="1228" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="f_gate" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="Ghép → Conv 1×1&lt;br&gt;→ σ → cổng &lt;b&gt;g&lt;/b&gt;" vertex="1">
+          <mxGeometry height="50" width="145" x="1228" y="178" as="geometry" />
+        </mxCell>
+        <mxCell id="f_mul" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="g ⊙ W(·)" vertex="1">
+          <mxGeometry height="42" width="72" x="1400" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="f_add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;F ← F + (·)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9.5px&quot;&gt;GN&lt;sub&gt;1&lt;/sub&gt; trên C×H×W&lt;/font&gt;" vertex="1">
+          <mxGeometry height="54" width="118" x="1495" y="142" as="geometry" />
+        </mxCell>
+        <mxCell id="adp_det" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontSize=11.5;fontStyle=1;verticalAlign=top;spacingTop=5;fontColor=#1e293b;" value="Khối Adapter (3.27) — Phản hồi VGG → ConvNeXt (chỉ có ở G_R)" vertex="1">
+          <mxGeometry height="108" width="524" x="1102" y="258" as="geometry" />
+        </mxCell>
+        <mxCell id="a_in" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="x → Resize → GN&lt;sub&gt;1&lt;/sub&gt;" vertex="1">
+          <mxGeometry height="44" width="130" x="1116" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="a_w" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="&lt;b&gt;W&lt;sub&gt;a&lt;/sub&gt;&lt;/b&gt; (Conv 1×1, 0-init)" vertex="1">
+          <mxGeometry height="44" width="162" x="1274" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="a_add" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="&lt;b&gt;c ← c + W&lt;sub&gt;a&lt;/sub&gt;(·)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="44" width="148" x="1464" y="298" as="geometry" />
+        </mxCell>
+        <mxCell id="pyr_det" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=1.2;fontSize=11.5;fontStyle=1;verticalAlign=top;spacingTop=5;fontColor=#1e293b;" value="Khối Pyramid (3.28) — Gom 3 tầng c₁, c₂, c₃ (sâu → nông)" vertex="1">
+          <mxGeometry height="158" width="524" x="1102" y="380" as="geometry" />
+        </mxCell>
+        <mxCell id="p_in" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="&lt;b&gt;c&lt;sub&gt;1&lt;/sub&gt;, c&lt;sub&gt;2&lt;/sub&gt;, c&lt;sub&gt;3&lt;/sub&gt;&lt;/b&gt;&lt;br&gt;(96, 192, 384)" vertex="1">
+          <mxGeometry height="62" width="96" x="1116" y="434" as="geometry" />
+        </mxCell>
+        <mxCell id="p_lat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="Lat&lt;sub&gt;i&lt;/sub&gt;: GN&lt;sub&gt;1&lt;/sub&gt; + Conv 1×1&lt;br&gt;→ 64 kênh (i = 1..3)&lt;br&gt;↑ 1/4 &amp;amp; Cộng tổng" vertex="1">
+          <mxGeometry height="70" width="135" x="1236" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="p_mix" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="Mix: GELU&lt;br&gt;→ Conv 3×3 (64→64)" vertex="1">
+          <mxGeometry height="58" width="126" x="1396" y="436" as="geometry" />
+        </mxCell>
+        <mxCell id="p_out" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="&lt;b&gt;P&lt;sub&gt;sem&lt;/sub&gt;&lt;/b&gt;&lt;br&gt;(1/4, 64)" vertex="1">
+          <mxGeometry height="46" width="72" x="1542" y="442" as="geometry" />
+        </mxCell>
+        <mxCell id="e_img_cn" edge="1" parent="1" source="in_img" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f2937;strokeWidth=1.4;" target="cn_stem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="240" />
+              <mxPoint x="180" y="139" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_img_vg" edge="1" parent="1" source="in_img" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f2937;strokeWidth=1.4;" target="x1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="180" y="272" />
+              <mxPoint x="180" y="361" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_st_c1" edge="1" parent="1" source="cn_stem" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.4;" target="c1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c1_s1" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.4;" target="cn_s1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s1_c2" edge="1" parent="1" source="cn_s1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.4;" target="c2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c2_s2" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.4;" target="cn_s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s2_c3" edge="1" parent="1" source="cn_s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.4;" target="c3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_x1_x2" edge="1" parent="1" source="x1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;strokeWidth=1.4;" target="x2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_x2_x3" edge="1" parent="1" source="x2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;strokeWidth=1.4;" target="x3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_x3_x4" edge="1" parent="1" source="x3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;strokeWidth=1.4;" target="x4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_x4_x5" edge="1" parent="1" source="x4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;strokeWidth=1.4;" target="x5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_f1" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.30;exitY=1;entryX=0.30;entryY=0;" target="x3" value="Fuse 96→256">
+          <mxGeometry relative="1" x="0.0" y="-34" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_a1" edge="1" parent="1" source="x3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;dashPattern=5 4;strokeColor=#d97706;strokeWidth=1.4;fontSize=9.5;fontColor=#b45309;exitX=0.72;exitY=0;entryX=0.72;entryY=1;" target="c1" value="Adapter (G&lt;sub&gt;R&lt;/sub&gt;)">
+          <mxGeometry relative="1" x="0.0" y="34" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_f2" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.30;exitY=1;entryX=0.30;entryY=0;" target="x4" value="Fuse 192→512">
+          <mxGeometry relative="1" x="0.0" y="-36" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_a2" edge="1" parent="1" source="x4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;dashPattern=5 4;strokeColor=#d97706;strokeWidth=1.4;fontSize=9.5;fontColor=#b45309;exitX=0.72;exitY=0;entryX=0.72;entryY=1;" target="c2" value="Adapter (G&lt;sub&gt;R&lt;/sub&gt;)">
+          <mxGeometry relative="1" x="0.0" y="34" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_f3" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="x5" value="Fuse 384→512">
+          <mxGeometry relative="1" x="0.0" y="-38" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_c1_p" edge="1" parent="1" source="c1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.15;exitY=1;entryX=0.75;entryY=0;" target="pyr_mid">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="468" y="198" />
+              <mxPoint x="356" y="198" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_c2_p" edge="1" parent="1" source="c2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.15;exitY=1;entryX=0.75;entryY=0;" target="pyr_mid">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="708" y="198" />
+              <mxPoint x="356" y="198" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_c3_p" edge="1" parent="1" source="c3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.15;exitY=1;entryX=0.75;entryY=0;" target="pyr_mid">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="945" y="198" />
+              <mxPoint x="356" y="198" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_p_x1" edge="1" parent="1" source="pyr_mid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.30;exitY=1;entryX=0.5;entryY=0;" target="x1" value="Fuse 64→64">
+          <mxGeometry relative="1" x="-0.2" y="-32" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="278" y="304" />
+              <mxPoint x="255" y="304" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_p_x2" edge="1" parent="1" source="pyr_mid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;exitX=0.70;exitY=1;entryX=0.5;entryY=0;" target="x2" value="Fuse 64→128">
+          <mxGeometry relative="1" x="-0.2" y="34" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="348" y="304" />
+              <mxPoint x="375" y="304" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_fc_w" edge="1" parent="1" source="f_inc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="f_w">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_fc_g" edge="1" parent="1" source="f_inc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="f_gate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1214" y="140" />
+              <mxPoint x="1214" y="192" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ff_g" edge="1" parent="1" source="f_inf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="f_gate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1214" y="204" />
+              <mxPoint x="1214" y="212" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_fw_m" edge="1" parent="1" source="f_w" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="f_mul">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1388" y="139" />
+              <mxPoint x="1388" y="160" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_fg_m" edge="1" parent="1" source="f_gate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="f_mul">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1388" y="203" />
+              <mxPoint x="1388" y="178" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_fm_a" edge="1" parent="1" source="f_mul" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="f_add">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ff_a" edge="1" parent="1" source="f_inf" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#64748b;strokeWidth=1.1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" target="f_add">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1160" y="236" />
+              <mxPoint x="1554" y="236" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_ai_w" edge="1" parent="1" source="a_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d97706;strokeWidth=1.4;" target="a_w">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_aw_c" edge="1" parent="1" source="a_w" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d97706;strokeWidth=1.4;" target="a_add">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pi_l" edge="1" parent="1" source="p_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="p_lat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pl_m" edge="1" parent="1" source="p_lat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="p_mix">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pm_o" edge="1" parent="1" source="p_mix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1e6091;strokeWidth=1.5;fontSize=9.5;fontColor=#1e3a8a;" target="p_out">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#9ca3af;" value="" vertex="1">
+          <mxGeometry height="52" width="1290" x="20" y="586" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="&lt;b&gt;&lt;i&gt;Chú thích:&lt;/i&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="68" x="34" y="599" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_0" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="110" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_0" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="ConvNeXt-T đóng băng (12,35M)" vertex="1">
+          <mxGeometry height="26" width="180" x="156" y="599" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eaeff5;strokeColor=#8a9bb0;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="350" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_1" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="VGG-19 gốc" vertex="1">
+          <mxGeometry height="26" width="85" x="396" y="599" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="495" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_2" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="SemFusion học được (2,85M)" vertex="1">
+          <mxGeometry height="26" width="175" x="541" y="599" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="730" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_3" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Adapter (chỉ có ở G_R)" vertex="1">
+          <mxGeometry height="26" width="140" x="776" y="599" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p1_4" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="930" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p2_4" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="972" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_e_4" edge="1" parent="1" source="leg_p1_4" style="edgeStyle=none;strokeColor=#1e6091;strokeWidth=1.5;" target="leg_p2_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_4" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Fuse (ConvNeXt → VGG, 0-init)" vertex="1">
+          <mxGeometry height="26" width="190" x="978" y="599" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p1_5" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1182" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p2_5" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1224" y="612" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_e_5" edge="1" parent="1" source="leg_p1_5" style="edgeStyle=none;dashed=1;dashPattern=5 4;strokeColor=#d97706;strokeWidth=1.4;" target="leg_p2_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_5" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Adapter (VGG → ConvNeXt)" vertex="1">
+          <mxGeometry height="26" width="160" x="1230" y="599" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

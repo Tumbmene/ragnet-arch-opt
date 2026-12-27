@@ -1,0 +1,51 @@
+--- band_mask_residual/normal vs band_mask ---
+real20       psnr         n=20   mean diff (band_mask_residual - band_mask) = -0.0923  band_mask_residual tốt hơn ở  35.0% ảnh  p = 0.165
+real20       ssim         n=20   mean diff (band_mask_residual - band_mask) = -0.0001  band_mask_residual tốt hơn ở  50.0% ảnh  p = 0.8695
+real20       psnr_strong  n=19   mean diff (band_mask_residual - band_mask) = -0.0455  band_mask_residual tốt hơn ở  42.1% ảnh  p = 0.6794
+real20       psnr_band    n=19   mean diff (band_mask_residual - band_mask) = -0.0710  band_mask_residual tốt hơn ở  57.9% ảnh  p = 0.7983
+real20       psnr_weak    n=20   mean diff (band_mask_residual - band_mask) = -0.2243  band_mask_residual tốt hơn ở  30.0% ảnh  p = 0.1054
+real20       psnr_none    n=17   mean diff (band_mask_residual - band_mask) = -0.2434  band_mask_residual tốt hơn ở  23.5% ảnh  p = 0.09837
+real20       psnr_mid     n=20   mean diff (band_mask_residual - band_mask) = -0.0679  band_mask_residual tốt hơn ở  40.0% ảnh  p = 0.5706
+real20       psnr_heavy   n=18   mean diff (band_mask_residual - band_mask) = -0.2810  band_mask_residual tốt hơn ở  38.9% ảnh  p = 0.05386
+real20       gain         n=20   mean diff (band_mask_residual - band_mask) = -0.0080  band_mask_residual tốt hơn ở  25.0% ảnh  p = 0.003153  *
+real20       psnr_affine  n=20   mean diff (band_mask_residual - band_mask) = -0.0146  band_mask_residual tốt hơn ở  35.0% ảnh  p = 0.5459
+sir_wild     psnr         n=55   mean diff (band_mask_residual - band_mask) = -0.0120  band_mask_residual tốt hơn ở  56.4% ảnh  p = 0.5408
+sir_wild     ssim         n=55   mean diff (band_mask_residual - band_mask) = +0.0004  band_mask_residual tốt hơn ở  54.5% ảnh  p = 0.3395
+sir_wild     psnr_strong  n=47   mean diff (band_mask_residual - band_mask) = +0.1000  band_mask_residual tốt hơn ở  72.3% ảnh  p = 0.02289  *
+sir_wild     psnr_band    n=47   mean diff (band_mask_residual - band_mask) = -0.0396  band_mask_residual tốt hơn ở  51.1% ảnh  p = 0.5393
+sir_wild     psnr_weak    n=55   mean diff (band_mask_residual - band_mask) = -0.1192  band_mask_residual tốt hơn ở  47.3% ảnh  p = 0.258
+sir_wild     psnr_none    n=51   mean diff (band_mask_residual - band_mask) = -0.3279  band_mask_residual tốt hơn ở  41.2% ảnh  p = 0.05585
+sir_wild     psnr_mid     n=55   mean diff (band_mask_residual - band_mask) = -0.0161  band_mask_residual tốt hơn ở  50.9% ảnh  p = 0.6449
+sir_wild     psnr_heavy   n=23   mean diff (band_mask_residual - band_mask) = +0.1046  band_mask_residual tốt hơn ở  73.9% ảnh  p = 0.03838  *
+sir_wild     gain         n=55   mean diff (band_mask_residual - band_mask) = -0.0082  band_mask_residual tốt hơn ở  12.7% ảnh  p = 9.116e-07  *
+sir_wild     psnr_affine  n=55   mean diff (band_mask_residual - band_mask) = -0.0152  band_mask_residual tốt hơn ở  50.9% ảnh  p = 0.9199
+sir_solid    psnr         n=200  mean diff (band_mask_residual - band_mask) = +0.0293  band_mask_residual tốt hơn ở  58.0% ảnh  p = 0.1218
+sir_solid    ssim         n=200  mean diff (band_mask_residual - band_mask) = +0.0004  band_mask_residual tốt hơn ở  64.0% ảnh  p = 7.865e-05  *
+sir_solid    psnr_strong  n=190  mean diff (band_mask_residual - band_mask) = +0.1539  band_mask_residual tốt hơn ở  62.6% ảnh  p = 7.955e-08  *
+sir_solid    psnr_band    n=190  mean diff (band_mask_residual - band_mask) = +0.0840  band_mask_residual tốt hơn ở  55.3% ảnh  p = 0.008562  *
+sir_solid    psnr_weak    n=200  mean diff (band_mask_residual - band_mask) = -0.0131  band_mask_residual tốt hơn ở  45.5% ảnh  p = 0.5434
+sir_solid    psnr_none    n=165  mean diff (band_mask_residual - band_mask) = +0.0172  band_mask_residual tốt hơn ở  47.3% ảnh  p = 0.8497
+sir_solid    psnr_mid     n=200  mean diff (band_mask_residual - band_mask) = +0.0321  band_mask_residual tốt hơn ở  56.0% ảnh  p = 0.1036
+sir_solid    psnr_heavy   n=26   mean diff (band_mask_residual - band_mask) = -0.2555  band_mask_residual tốt hơn ở  34.6% ảnh  p = 0.07092
+sir_solid    gain         n=200  mean diff (band_mask_residual - band_mask) = -0.0060  band_mask_residual tốt hơn ở   9.5% ảnh  p = 1.827e-32  *
+sir_solid    psnr_affine  n=200  mean diff (band_mask_residual - band_mask) = -0.0754  band_mask_residual tốt hơn ở  36.5% ảnh  p = 7.418e-09  *
+sir_postcard psnr         n=199  mean diff (band_mask_residual - band_mask) = +0.0812  band_mask_residual tốt hơn ở  65.8% ảnh  p = 0.0003233  *
+sir_postcard ssim         n=199  mean diff (band_mask_residual - band_mask) = +0.0006  band_mask_residual tốt hơn ở  58.8% ảnh  p = 0.004764  *
+sir_postcard psnr_strong  n=199  mean diff (band_mask_residual - band_mask) = +0.2296  band_mask_residual tốt hơn ở  74.4% ảnh  p = 9.413e-18  *
+sir_postcard psnr_band    n=199  mean diff (band_mask_residual - band_mask) = +0.0524  band_mask_residual tốt hơn ở  54.3% ảnh  p = 0.09974
+sir_postcard psnr_weak    n=199  mean diff (band_mask_residual - band_mask) = -0.0252  band_mask_residual tốt hơn ở  51.8% ảnh  p = 0.5355
+sir_postcard psnr_none    n=188  mean diff (band_mask_residual - band_mask) = -0.2627  band_mask_residual tốt hơn ở  41.0% ảnh  p = 0.002061  *
+sir_postcard psnr_mid     n=199  mean diff (band_mask_residual - band_mask) = +0.0809  band_mask_residual tốt hơn ở  66.3% ảnh  p = 0.0002429  *
+sir_postcard psnr_heavy   n=46   mean diff (band_mask_residual - band_mask) = -0.1296  band_mask_residual tốt hơn ở  45.7% ảnh  p = 0.254
+sir_postcard gain         n=199  mean diff (band_mask_residual - band_mask) = -0.0065  band_mask_residual tốt hơn ở  17.1% ảnh  p = 3.896e-22  *
+sir_postcard psnr_affine  n=199  mean diff (band_mask_residual - band_mask) = +0.0648  band_mask_residual tốt hơn ở  65.8% ảnh  p = 8.936e-07  *
+ALL          psnr         n=474  mean diff (band_mask_residual - band_mask) = +0.0412  band_mask_residual tốt hơn ở  60.1% ảnh  p = 0.0007908  *
+ALL          ssim         n=474  mean diff (band_mask_residual - band_mask) = +0.0004  band_mask_residual tốt hơn ở  60.1% ảnh  p = 6.843e-06  *
+ALL          psnr_strong  n=455  mean diff (band_mask_residual - band_mask) = +0.1731  band_mask_residual tốt hơn ở  67.9% ảnh  p = 6.99e-23  *
+ALL          psnr_band    n=455  mean diff (band_mask_residual - band_mask) = +0.0509  band_mask_residual tốt hơn ở  54.5% ảnh  p = 0.01268  *
+ALL          psnr_weak    n=474  mean diff (band_mask_residual - band_mask) = -0.0394  band_mask_residual tốt hơn ở  47.7% ảnh  p = 0.1616
+ALL          psnr_none    n=421  mean diff (band_mask_residual - band_mask) = -0.1601  band_mask_residual tốt hơn ở  42.8% ảnh  p = 0.003455  *
+ALL          psnr_mid     n=474  mean diff (band_mask_residual - band_mask) = +0.0428  band_mask_residual tốt hơn ở  59.1% ảnh  p = 0.0003581  *
+ALL          psnr_heavy   n=113  mean diff (band_mask_residual - band_mask) = -0.1350  band_mask_residual tốt hơn ở  47.8% ảnh  p = 0.08179
+ALL          gain         n=474  mean diff (band_mask_residual - band_mask) = -0.0066  band_mask_residual tốt hơn ở  13.7% ảnh  p = 3.96e-57  *
+ALL          psnr_affine  n=474  mean diff (band_mask_residual - band_mask) = -0.0070  band_mask_residual tốt hơn ở  50.4% ảnh  p = 0.7397

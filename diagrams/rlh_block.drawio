@@ -1,0 +1,221 @@
+<mxfile host="Electron" agent="Antigravity">
+  <diagram id="rlh-block" name="② Nhánh định vị phản xạ RLH">
+    <mxGraphModel dx="1680" dy="665" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="585" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="rlh_infer_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=6 4;fillColor=#f4fbf5;strokeColor=#2e7d32;strokeWidth=1.5;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=6;fontColor=#1b5e20;" value="② Nhánh định vị phản xạ RLH — Gắn trên Decoder G_R (34.017 tham số)" vertex="1">
+          <mxGeometry height="205" width="1170" x="210" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="in_z3" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="&lt;b&gt;z&lt;sub&gt;3&lt;/sub&gt;&lt;/b&gt; (1/4, 128 kênh)" vertex="1">
+          <mxGeometry height="44" width="150" x="20" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="in_z1" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="&lt;b&gt;z&lt;sub&gt;1&lt;/sub&gt;&lt;/b&gt; (1/1, 64 kênh)" vertex="1">
+          <mxGeometry height="44" width="150" x="20" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="red_low" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Conv 1×1&lt;br&gt;(128 → 32)" vertex="1">
+          <mxGeometry height="48" width="135" x="230" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="up_z3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Nội suy song tuyến tính&lt;br&gt;(↑ độ phân giải 1/1)" vertex="1">
+          <mxGeometry height="48" width="150" x="395" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="red_high" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Conv 1×1&lt;br&gt;(64 → 32)" vertex="1">
+          <mxGeometry height="48" width="135" x="230" y="152" as="geometry" />
+        </mxCell>
+        <mxCell id="concat_feat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Ghép kênh&lt;br&gt;→ &lt;b&gt;64 kênh (1/1)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="56" width="130" x="575" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="conv1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Conv 3×3 (64 → 32)&lt;br&gt;GroupNorm (8 nhóm)&lt;br&gt;+ ReLU" vertex="1">
+          <mxGeometry height="68" width="155" x="735" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="conv2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Conv 3×3, d = 2 (32 → 32)&lt;br&gt;GroupNorm (8 nhóm)&lt;br&gt;+ ReLU" vertex="1">
+          <mxGeometry height="68" width="165" x="920" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="out_conv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="Conv 1×1 (32 → 1) → &lt;b&gt;ℓ&lt;sub&gt;M&lt;/sub&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;std = 10&lt;sup&gt;-3&lt;/sup&gt;, bias = logit(0,12)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="68" width="240" x="1115" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="mhat_node" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.2;fontSize=11;" value="&lt;b&gt;M̂&lt;/b&gt; = σ(ℓ&lt;sub&gt;M&lt;/sub&gt;) ∈ [0, 1]&lt;br&gt;(3.17)" vertex="1">
+          <mxGeometry height="56" width="190" x="1425" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="gt_prior" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="&lt;b&gt;SACM+ / BandSACM&lt;/b&gt;&lt;br&gt;(G&lt;sub&gt;T&lt;/sub&gt; — Prior &amp;amp; Trộn vùng)" vertex="1">
+          <mxGeometry height="50" width="190" x="1425" y="204" as="geometry" />
+        </mxCell>
+        <mxCell id="label_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#eef2f6;strokeColor=#64748b;strokeWidth=1.2;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=4;fontColor=#334155;" value="Tạo nhãn vị trí mềm M* (no_grad — áp dụng cho cả Syn &amp; Real)" vertex="1">
+          <mxGeometry height="220" width="1030" x="20" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="syn_in" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="&lt;b&gt;R&lt;sub&gt;gt&lt;/sub&gt;&lt;/b&gt; (Ảnh tổng hợp)" vertex="1">
+          <mxGeometry height="44" width="145" x="40" y="308" as="geometry" />
+        </mxCell>
+        <mxCell id="syn_relu" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="R = max(R&lt;sub&gt;gt&lt;/sub&gt;, 0)" vertex="1">
+          <mxGeometry height="44" width="155" x="220" y="308" as="geometry" />
+        </mxCell>
+        <mxCell id="real_in" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="&lt;b&gt;I, T&lt;/b&gt; (Ảnh thật)" vertex="1">
+          <mxGeometry height="44" width="145" x="40" y="396" as="geometry" />
+        </mxCell>
+        <mxCell id="est_a" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="Ước lượng hệ số truyền &lt;b&gt;â&lt;/b&gt; (từng ảnh, kênh)&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Gauss σ=3, phân vị 5% của Ī/T̄ (T̄ &amp;gt; 0,05)&lt;br&gt;kẹp [0,8; 1,0] (ngưỡng 100 / 65.536 điểm)&lt;/font&gt;" vertex="1">
+          <mxGeometry height="72" width="265" x="220" y="382" as="geometry" />
+        </mxCell>
+        <mxCell id="real_relu" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="R = max(I − â ⊙ T, 0)" vertex="1">
+          <mxGeometry height="44" width="145" x="515" y="396" as="geometry" />
+        </mxCell>
+        <mxCell id="gauss_max" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e2e8f0;strokeColor=#64748b;fontSize=11;" value="Lọc Gauss σ = 3&lt;br&gt;(r = 9, padding phản chiếu)&lt;br&gt;→ max theo kênh → &lt;b&gt;m&lt;/b&gt;" vertex="1">
+          <mxGeometry height="72" width="175" x="690" y="338" as="geometry" />
+        </mxCell>
+        <mxCell id="mstar_node" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.2;fontSize=11;" value="&lt;b&gt;M*&lt;/b&gt; = clip((m−0,02)/0,08)&lt;br&gt;∈ [0, 1]  (3.18)" vertex="1">
+          <mxGeometry height="64" width="145" x="890" y="342" as="geometry" />
+        </mxCell>
+        <mxCell id="loss_loc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce8e6;strokeColor=#c0392b;strokeWidth=1.2;fontSize=11;" value="&lt;b&gt;ℒ&lt;sub&gt;loc&lt;/sub&gt;&lt;/b&gt; = BCE(ℓ&lt;sub&gt;M&lt;/sub&gt;, M*)&lt;br&gt;+ 0,5 · Dice(M̂, M*)  (3.19)" vertex="1">
+          <mxGeometry height="76" width="250" x="1120" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="loss_grad" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce8e6;strokeColor=#c0392b;strokeWidth=1.2;fontSize=11;" value="λ&lt;sub&gt;loc&lt;/sub&gt; = 0,1 | lr = 10&lt;sup&gt;-4&lt;/sup&gt;&lt;br&gt;&lt;b&gt;Gradient → Decoder G&lt;sub&gt;R&lt;/sub&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="60" width="190" x="1425" y="344" as="geometry" />
+        </mxCell>
+        <mxCell id="e_z3_rl" edge="1" parent="1" source="in_z3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="red_low">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rl_up" edge="1" parent="1" source="red_low" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="up_z3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_z1_rh" edge="1" parent="1" source="in_z1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="red_high">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_up_cat" edge="1" parent="1" source="up_z3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="concat_feat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="558" y="84" />
+              <mxPoint x="558" y="118" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rh_cat" edge="1" parent="1" source="red_high" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="concat_feat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="558" y="176" />
+              <mxPoint x="558" y="142" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cat_c1" edge="1" parent="1" source="concat_feat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="conv1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c1_c2" edge="1" parent="1" source="conv1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="conv2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_c2_out" edge="1" parent="1" source="conv2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="out_conv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_out_m" edge="1" parent="1" source="out_conv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2e7d32;strokeWidth=1.4;" target="mhat_node">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_m_gt" edge="1" parent="1" source="mhat_node" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;dashPattern=6 4;strokeColor=#b45309;strokeWidth=1.4;fontSize=10;fontColor=#92400e;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="gt_prior" value="detach">
+          <mxGeometry relative="1" x="0.0" y="26" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_sy_r" edge="1" parent="1" source="syn_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.3;" target="syn_relu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_re_a" edge="1" parent="1" source="real_in" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.3;" target="est_a">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_a_rr" edge="1" parent="1" source="est_a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.3;" target="real_relu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sr_gm" edge="1" parent="1" source="syn_relu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.3;" target="gauss_max">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="672" y="330" />
+              <mxPoint x="672" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rr_gm" edge="1" parent="1" source="real_relu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.3;" target="gauss_max">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="672" y="418" />
+              <mxPoint x="672" y="388" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_gm_ms" edge="1" parent="1" source="gauss_max" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.3;" target="mstar_node">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ms_loc" edge="1" parent="1" source="mstar_node" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#475569;strokeWidth=1.4;" target="loss_loc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lm_loc" edge="1" parent="1" source="out_conv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;dashPattern=5 4;strokeColor=#c0392b;strokeWidth=1.4;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="loss_loc" value="ℓ_M">
+          <mxGeometry relative="1" x="-0.1" y="14" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mh_loc" edge="1" parent="1" source="mhat_node" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;dashPattern=5 4;strokeColor=#c0392b;strokeWidth=1.4;exitX=0;exitY=0.78;entryX=0.82;entryY=0;" target="loss_loc" value="M̂">
+          <mxGeometry relative="1" x="-0.35" y="-12" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="1395" y="146" />
+              <mxPoint x="1395" y="290" />
+              <mxPoint x="1325" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_loc_g" edge="1" parent="1" source="loss_loc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#c0392b;strokeWidth=1.5;" target="loss_grad">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_box" parent="1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;dashPattern=4 4;fillColor=#ffffff;strokeColor=#9ca3af;" value="" vertex="1">
+          <mxGeometry height="52" width="1595" x="20" y="510" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_title" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="&lt;b&gt;&lt;i&gt;Chú thích:&lt;/i&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="68" x="34" y="523" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_0" parent="1" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1f2937;strokeWidth=1.5;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="110" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_0" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Đầu vào / đầu ra (G_R, G_T)" vertex="1">
+          <mxGeometry height="26" width="160" x="156" y="523" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="330" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_1" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Khối RLH (học được, 34.017 tham số)" vertex="1">
+          <mxGeometry height="26" width="215" x="376" y="523" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_2" parent="1" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.2;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="605" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_2" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Bản đồ vị trí M̂, M*" vertex="1">
+          <mxGeometry height="26" width="135" x="651" y="523" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_b_3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fce8e6;strokeColor=#c0392b;strokeWidth=1.2;fontSize=11;" value="" vertex="1">
+          <mxGeometry height="24" width="40" x="800" y="524" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_3" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Mất mát &amp;amp; gradient (chỉ khi train)" vertex="1">
+          <mxGeometry height="26" width="195" x="846" y="523" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p1_4" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1055" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p2_4" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1097" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_e_4" edge="1" parent="1" source="leg_p1_4" style="edgeStyle=none;dashed=1;dashPattern=6 4;strokeColor=#b45309;strokeWidth=1.4;" target="leg_p2_4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_4" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Không gradient (detach)" vertex="1">
+          <mxGeometry height="26" width="145" x="1103" y="523" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p1_5" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1262" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_p2_5" parent="1" style="point;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1304" y="536" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_e_5" edge="1" parent="1" source="leg_p1_5" style="edgeStyle=none;dashed=1;dashPattern=5 4;strokeColor=#c0392b;strokeWidth=1.4;" target="leg_p2_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_t_5" parent="1" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=11;" value="Luồng giám sát khi huấn luyện" vertex="1">
+          <mxGeometry height="26" width="170" x="1310" y="523" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
