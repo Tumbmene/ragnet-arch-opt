@@ -8,10 +8,10 @@ from models.encoder_build import encoder
 from models.semantic_prior import detect_backbone
 from models.gic import detect_gic
 from models.rrm import detect_rrm
-from models.rlh import detect_rlh, detect_loc, detect_rlh_lap, detect_rlh_out  # ,
+from models.rlh import detect_rlh, detect_loc, detect_rlh_lap, detect_rlh_out
 from models.band_sacm import detect_v9
 from models.rgain import detect_rgain
-from models.trate import detect_trate  # #
+from models.trate import detect_trate
 from models.strength import detect_strength, detect_strength_norm
 from torch.utils.data.dataset import Dataset
 import torchvision.transforms as transforms

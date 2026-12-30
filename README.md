@@ -1,74 +1,141 @@
-# RAGNet Fine-Tuning Pipeline (7.6k Dataset)
-Implementation of **"Two-Stage Single Image Reflection Removal with Reflection-Aware Guidance"** with fine-tuning, enhanced losses, and early stopping.
+# RAGNet Architecture Optimization (`ragnet-arch-opt`)
 
-This codebase is configured to **warm-start fine-tune from `pretrain.pth` (24.90 dB baseline)** on your **7,643 synthetic pairs + 109 real images** for ~10–15 epochs.
-
----
-
-## What Was Enhanced
-
-1. **Multi-Mode Reflection Data Synthesis (`utils/utils.py`)**:
-   * Mode 1 (55%): Physical defocus reflection ($\sigma \in [1.5, 5.0]$)
-   * Mode 2 (30%): Energy-conserving **Ghost Reflection** simulation ($\Delta x, \Delta y \in [-7, 7]$, $w_{ghost} \in [0.18, 0.35]$)
-   * Mode 3 (15%): Soft diffuse glare ($\sigma \in [5.0, 9.0]$)
-2. **Enhanced Transmission Guidance Losses (`solver.py`)**:
-   * `t_aware`: Reflection-aware L1 loss penalizing high-reflection regions ($30\%$)
-   * `t_grad`: Gradient loss preserving sharp edges, text, and barcodes ($5\%$)
-   * `t_wavelet`: 2D Haar wavelet subband energy loss ($5\%$)
-   * `t_multiscale`: Multi-scale spatial L1 loss ($10\%$)
-   * Standard `t_l1`: Pixel-level transmission L1 loss ($20\%$)
-3. **Warm-Start from `pretrain.pth` & Early Stopping (`train.py` & `solver.py`)**:
-   * Starts directly at the author's **24.90 dB** baseline.
-   * Fine-tunes with a stable learning rate (`lr = 2e-5`) over 10–15 epochs (~1.5–2.5 hours on RTX 5060).
-   * **Early Stopping (`--patience 4`)**: Automatically stops training if validation metrics do not improve for 4 consecutive evaluations, preventing overfitting and saving GPU time.
-   * **Full Testset Results Breakdown**: Evaluates and displays individual PSNR/SSIM for all 4 testsets (`Real20`, `SIR-Wild`, `SIR-Solid`, `SIR-Postcard`) compared with the author's baseline, and logs full history into `checkpoint/training_metrics.csv`.
-   * Automatically saves `checkpoint/best_psnr.pth` whenever the model beats the author's benchmark!
+Single Image Reflection Removal (SIRR) built on the two-stage **RAGNet** architecture (*"Two-Stage Single Image Reflection Removal with Reflection-Aware Guidance"*), extended with spatial/frequency-band feature calibration, reflection localization, semantic priors, and evaluation tooling.
 
 ---
 
-## Commands to Run
+## Repository Structure
 
-### 1. Start Fine-Tuning with Early Stopping:
-```bash
-python train.py --num_epochs 15 --lr 2e-5 --save_model_freq 1 --patience 4
+```text
+ragnet-arch-opt/
+├── train.py              # Main training / fine-tuning entry point & CLI arguments
+├── solver.py             # Training loop, losses, optimizer groups, LR schedule, early stopping
+├── test.py               # Standard benchmark evaluation (Real20, Real45, SIR^2)
+├── eval_compare.py       # Side-by-side checkpoint comparison, region PSNR, Wilcoxon test, TTA
+├── models/               # Network architectures & pluggable modules
+│   ├── GR.py             # Stage 1: Reflection estimation network (G_R)
+│   ├── GT.py             # Stage 2: Transmission reconstruction network (G_T) + SACM / SACM+
+│   ├── band_sacm.py      # Haar DWT frequency-band SACM (BandSACM) & BandRAGBranch
+│   ├── rlh.py            # Reflection Location Head (RLH) producing reflection mask M̂
+│   ├── rrm.py            # Region-wise Reflection Refinement Module (RRM-G)
+│   ├── rgain.py          # Frequency-band amplitude calibration for R̂ (RGain)
+│   ├── gic.py            # Global Intensity Calibration (GIC) at G_T output
+│   ├── semfuse.py        # Parallel ConvNeXt-T semantic fusion (B2) & decoder shortcuts (B3)
+│   ├── semantic_prior.py # Frozen ImageNet backbone prior (MaxViT-T / ConvNeXt-T)
+│   ├── strength.py       # Reflection strength map head & FiLM modulation (S)
+│   ├── trate.py          # Transmission rate prompt module
+│   ├── hfd.py            # High-frequency detail branch for G_R
+│   ├── transformer_block.py # Restormer-style Transformer block for G_R (1/8, 1/16)
+│   └── encoder_build.py  # VGG-19 encoder builder
+├── data/
+│   └── dataset.py        # MyDataset & FusionDataset (synthetic + real mixing)
+├── utils/
+│   ├── utils.py          # Reflection synthesis modes (original, spatial, phys, local, custom)
+│   ├── padding.py        # Reflection-padded Conv2d helpers
+│   └── index.py          # PSNR / SSIM metrics
+├── diagrams/             # Architecture diagrams (.drawio)
+└── scripts/              # Standalone diagnostic & ablation scripts
 ```
 
-### 2. Resume Fine-Tuning (if interrupted):
+---
+
+## Key Architectural Extensions
+
+| Module / Feature | File | Flag(s) | Summary |
+| :--- | :--- | :--- | :--- |
+| **SACM / SACM+** | `models/GT.py` | `--use_sacm`, `--sacm_version v1\|v2` | Dual-head spatial calibration ($\alpha$) and mask confidence ($C^i$ or additive mask logit) using multi-scale depthwise convolutions (`d=1, d=3`). |
+| **BandSACM** | `models/band_sacm.py` | `--v9 True --band_cfg 3320` | Splits features with parameter-free Haar DWT (`levels=1, 2`) so each frequency band has its own $\alpha_b, g_b$ and inside/outside reflection heads driven by $\hat{M}$. |
+| **BandRAGBranch** | `models/band_sacm.py` | `--band_rag_mode mask\|mask_pconv\|mask_hpconv\|mask_residual` | Band-wise reflection masking / Partial Conv / residual gating inside `BandSACM`. |
+| **Clean Gate** | `models/band_sacm.py` | `--clean_gate True` | Per-channel clean-region gate $z_b \in [0, 1]$ allowing subtraction to shut off cleanly in reflection-free regions. |
+| **RLH** | `models/rlh.py` | `--use_rlh True` | Reflection Location Head on `G_R` decoder supervised on both synthetic and real images, feeding $\hat{M}$ into `SACM+` / `BandSACM`. |
+| **SemFuse & DSC** | `models/semfuse.py` | `--use_sem True`, `--use_dsc True` | Frozen ConvNeXt-T parallel semantic branch (`B2`) and deep-to-fine decoder shortcuts (`B3`). |
+| **Semantic Prior** | `models/semantic_prior.py` | `--use_prior True` | Frozen MaxViT-T / ConvNeXt-T prior injected into `G_T` and/or `G_R`. |
+| **RRM-G / RGain / GIC** | `models/rrm.py`, `rgain.py`, `gic.py` | `--use_rrm`, `--use_rgain`, `--use_gic` | Intermediate reflection amplitude/band calibration and global output intensity calibration. |
+| **G_R Transformer & HFD** | `models/transformer_block.py`, `hfd.py` | `--use_tb True`, `--use_hfd True` | Restormer blocks at `1/8`, `1/16` scales and high-frequency detail branch in `G_R`. |
+| **Strength & TRate** | `models/strength.py`, `trate.py` | `--use_strength True`, `--use_trate True` | Reflection strength map $S$ (FiLM + `BandSACM` modulation) and transmission rate prompt. |
+
+---
+
+## Requirements
+
+- Python 3.10+
+- PyTorch + torchvision (CUDA recommended)
+- `opencv-python`, `numpy`, `scipy` (for `eval_compare.py` Wilcoxon test)
+- `timm` (required when using `--use_sem True` or `--use_prior True`)
+
+Pretrained weights expected by default (auto-discovered in `./checkpoint` or `/kaggle/input`):
+- `vgg19-dcbb9e9d.pth` (VGG-19 perceptual/encoder backbone)
+- `pretrain.pth` (RAGNet warm-start checkpoint, optional when training from scratch)
+
+---
+
+## Dataset Layout
+
+```text
+synthetic/
+├── transmission_layer/
+├── reflection_layer/
+└── blended/
+
+real/
+├── transmission_layer/
+└── blended/
+
+testsets/
+├── real20/              # transmission_layer/, blended/
+├── real45/              # blended/ (optional)
+├── WildSceneDataset/    # withgt/ or direct
+├── PostcardDataset/
+└── SolidObjectDataset/
+```
+
+Data synthesis modes (`--syn_mode`):
+- `original`: RAGNet paper Gaussian blur ($\sigma \in [2.0, 5.0]$) + linear blending + $1.3\times$ overexposure control.
+- `custom`: Multi-mode reflection synthesis (55% defocus, 30% energy-conserving ghost reflection, 15% soft diffuse glare).
+- `spatial` / `phys` / `local` / `mix_local`: Spatially varying, physical Fresnel, or localized reflection synthesis (tunable via `--syn_cfg`).
+
+---
+
+## Usage
+
+### 1. Fine-Tuning (Warm-Start from `pretrain.pth`)
+```bash
+python train.py \
+  --num_epochs 15 \
+  --lr 2e-5 \
+  --sacm_lr 3e-5 \
+  --save_model_freq 1 \
+  --patience 4
+```
+
+### 2. Training Band-SACM + RLH + Clean Gate (Example)
+```bash
+python train.py \
+  --sacm_version v2 \
+  --use_rlh True \
+  --v9 True \
+  --band_cfg 3320 \
+  --band_rag_mode mask_residual \
+  --clean_gate True \
+  --num_epochs 15
+```
+
+### 3. Resume Training
 ```bash
 python train.py --resume_file ./checkpoint/latest.pth
 ```
 
-### 3. Evaluate Any Checkpoint:
+### 4. Evaluate a Checkpoint
 ```bash
-python test.py --ckpt_path ./checkpoint/best_psnr.pth
+python test.py --ckpt_path ./checkpoint/best_psnr.pth --testsets_dir ./testsets
 ```
 
----
-## v8 — RLH (Reflection Location Head)
-- `models/rlh.py`: đầu định vị phản xạ trên decoder G_R (z3 1/4 + z1 1/1, ~34K tham số), nhãn vị trí kiểu MaxRF
-  (ảnh tổng hợp: từ gt_r; ảnh thật: từ I − â·T), loss BCE + Dice.
-- G_R có giám sát trên **ảnh thật** lần đầu (qua L_loc); M̂ (detach) là kênh prior thứ 4 của SACM+ v2 ở 4 tầng G_T.
-- Bật: `--use_rlh True` (cần `--sacm_version v2`). Tham số: `--rlh_lam 0.1 --rlh_lr 1e-4 --rlh_loss_on all --rlh_lo 0.02 --rlh_hi 0.10`.
-- `diag_loc.py`: xem nhãn vị trí (và M̂ nếu có checkpoint) trước/sau khi train.
-
----
-## v9 — SACM theo dải tần + M̂ điều khiển trong/ngoài (nền: v8.4)
-- `models/band_sacm.py`: `BandSACM` (Haar 1–2 tầng, thân SACM chung, head α_b/g_b/dlogit, head H1 ở đúng độ phân giải),
-  `parse_band_cfg`, `detect_v9`.
-- upy1: SACMv2 không gian + head ngoài (`head_alpha_out`, `head_mask_out`); upy2: 2 dải; upy3, upy4: 3 dải (mặc định `3320`).
-- α_b = 1 + 0,5·tanh(M̂·A_trong + (1−M̂)·A_ngoài); g_b = 2·σ(M̂·G_trong + (1−M̂)·G_ngoài); D_b = g_b·(F_I,b − α_b·F_R,b);
-  F_diff = IDWT(D); dlogit (trong/ngoài) cộng vào logit mask_e của MASK_GENE gốc; mask_d giữ nguyên.
-- Prior: r(R̂) + M̂ trung bình + M̂ max (5 kênh).
-- Mọi head khởi tạo 0 -> đầu ra trùng v8.4 ở bước 0 (đo được lệch < 1e-6). ~0,81M tham số thêm.
-- Cờ: `--v9 True --band_cfg 3320 --band_gate True` (ablation: `--band_cfg 3300`, `--band_gate False`).
-
-## v12 — Cổng sạch trong BandSACM (trên nền v11b)
-
-- `models/band_sacm.py`: `D_b = g_b·(F_I,b − z_b·α_b·F_R,b)`, `z_b = σ(c_b + a_b·S̃ + w_b·M̂)·(1 + e^{-3})` theo từng kênh,
-  ở mỗi dải (thấp, giữa/cao, H1). Khởi tạo `c = 3, a = w = 0` → `z = 1`, trùng v11b ở bước 0 (đã kiểm: sai khác 0.0).
-  Vùng sạch: `z → 0` = tắt hẳn phép trừ (α ∈ [0.5, 1.5] không làm được). 3.264 tham số, chỉ ở upy2–upy4 (upy1 là SACM không gian).
-- Train: `--clean_gate True --gate_lr 2e-3` (nhóm lr riêng `gate`), còn lại giữ nguyên cấu hình v11b.
-- Log mới: `cổng z (sạch/phản xạ): ... | c = ...` dưới mỗi dòng `dải (α/g)`.
-- Eval: `--ckpt_v12`; `detect_v9` tự nhận cổng (khoá `.sacm.gate_p`), checkpoint cũ vẫn nạp đúng.
-- Thử không cần train: `--s_modes sn0.2,sn0.3,st0.03,sn0.15st0.03` (sn = thang S̃, st = ngưỡng mềm S̃ = (S − st)/thang),
-  áp cho mọi model có nhánh S (v11, v11b, v12).
+### 5. Compare Checkpoints (`eval_compare.py`)
+```bash
+python eval_compare.py \
+  --ckpt_pretrain ./checkpoint/pretrain.pth \
+  --ckpt_sacm ./checkpoint/best_psnr.pth \
+  --out_dir ./eval_out \
+  --tta 1
+```
+Outputs `per_image.csv`, `summary.csv` (overall + strong/edge/weak region PSNR), `wilcoxon.txt`, and optional visual comparisons (`images/`, `maps/`).
