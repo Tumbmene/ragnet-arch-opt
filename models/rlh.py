@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# *- coding: utf-8 -*-
 """
 [v8] RLH - Reflection Location Head (đầu định vị phản xạ) cho G_R.
 
@@ -33,7 +33,7 @@ class LapBranch(nn.Module):
             with torch.no_grad():
                 w = torch.randn(k, 3, 3, 3) * 0.05
                 for o in range(k):
-                    w[o, o % 3] += base          # mỗi kênh ra bắt đầu là Laplacian của 1 kênh màu
+                    w[o, o % 3] += base  # mỗi kênh ra bắt đầu là Laplacian của 1 kênh màu
                 conv.weight.copy_(w)
             self.lap.append(conv)
         self.fuse = nn.Sequential(nn.Conv2d(k * len(scales), mid, 1, bias=False),
@@ -43,7 +43,7 @@ class LapBranch(nn.Module):
         feats = []
         for s, conv in zip(self.scales, self.lap):
             x = img if s == 1 else F.avg_pool2d(img, s, s, ceil_mode=True)
-            f = conv(x).abs()                    # độ lớn đáp ứng Laplacian (cạnh / vân)
+            f = conv(x).abs()  # độ lớn đáp ứng Laplacian (cạnh / vân)
             feats.append(F.interpolate(f, size=size, mode='bilinear', align_corners=False))
         return self.fuse(torch.cat(feats, dim=1))
 
@@ -51,9 +51,9 @@ class LapBranch(nn.Module):
 class RLH(nn.Module):
     def __init__(self, ch_low=128, ch_high=64, mid=32, init_prob=0.12, lap=False, n_out=1):
         super(RLH, self).__init__()
-        self.red_low = nn.Conv2d(ch_low, mid, 1)     # z3 (1/4): ngữ cảnh rộng
-        self.red_high = nn.Conv2d(ch_high, mid, 1)   # z1 (1/1): biên chính xác
-        self.use_lap = lap                           # [RLH v2]
+        self.red_low = nn.Conv2d(ch_low, mid, 1)  # z3 (1/4): ngữ cảnh rộng
+        self.red_high = nn.Conv2d(ch_high, mid, 1)  # z1 (1/1): biên chính xác
+        self.use_lap = lap
         if lap:
             self.lap = LapBranch(mid)
         self.body = nn.Sequential(
@@ -62,7 +62,7 @@ class RLH(nn.Module):
             nn.Conv2d(mid, mid, 3, padding=2, dilation=2, bias=False),
             nn.GroupNorm(8, mid), nn.ReLU(inplace=True),
         )
-        self.out = nn.Conv2d(mid, n_out, 1)          # [v9gB]: n_out = 2 -> [L̂ cấu trúc, Ŝ độ mạnh]
+        self.out = nn.Conv2d(mid, n_out, 1)  # n_out = 2 -> [L̂ cấu trúc, Ŝ độ mạnh]
         nn.init.normal_(self.out.weight, std=1e-3)
         # bias -> xác suất ban đầu ~ tỉ lệ vùng phản xạ trung bình
         nn.init.constant_(self.out.bias, float(torch.logit(torch.tensor(init_prob))))
@@ -70,14 +70,14 @@ class RLH(nn.Module):
     def forward(self, z3, z1, img=None):
         a = F.interpolate(self.red_low(z3), size=z1.shape[-2:], mode='bilinear', align_corners=False)
         parts = [a, self.red_high(z1)]
-        if self.use_lap:                             # [RLH v2]
+        if self.use_lap:
             assert img is not None, 'RLH v2 (lap) cần ảnh vào I'
             parts.append(self.lap(img, z1.shape[-2:]))
         h = self.body(torch.cat(parts, dim=1))
-        return self.out(h)                          # logit (B,1,H,W)
+        return self.out(h)  # logit (B,1,H,W)
 
 
-# ----------------------------------------------------------------------------- nhãn
+# nhãn
 def _gauss_k(sigma, device, dtype):
     r = max(1, int(3 * sigma + 0.5))
     x = torch.arange(-r, r + 1, device=device, dtype=dtype)
@@ -160,7 +160,7 @@ def loc_label(I, T, gt_r=None, sigma=3.0, lo=0.02, hi=0.10, mode='cur', norm=0.3
     else:
         R = (I - estimate_a(I, T, sigma) * T).clamp(min=0)
     m = lowpass(R, sigma).amax(dim=1, keepdim=True)
-    if mode == 'band2':      # [v9gB]: 2 kênh [L* cấu trúc (MaxRF theo dải H), S* độ mạnh (cường độ / norm)]
+    if mode == 'band2':
         L = (band_maxrf_density(I, T, delta, sigma) / norm).clamp(0, 1)
         return torch.cat([L, (m / norm).clamp(0, 1)], dim=1)
     if mode == 'cur':
@@ -215,6 +215,5 @@ def detect_rlh(state_R):
 def detect_loc(state_T):
     """G_T dùng M̂ khi compress của SACM+ v2 tầng cuối có 3*64 + 4 kênh vào."""
     w = state_T.get('upy4.sacm.compress.0.weight') if state_T is not None else None
-    # v8: 3*64 + 4 (r(R̂) + M̂) ; v9: + M̂ max -> 3*64*k + 5 ; không M̂: ... + 3   => xét phần dư theo 64
-    # [v11]: + S -> ... + 6
+    # v8: 3*64 + 4 (r(R̂) + M̂) ; v9: + M̂ max -> 3*64*k + 5 ; không M̂: ... + 3 => xét phần dư theo 64
     return w is not None and w.shape[1] % 64 in (4, 5, 6)

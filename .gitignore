@@ -1,6 +1,7 @@
-﻿
 # RAGNet & Workspace Excludes
-data/
+data/*
+!data/__init__.py
+!data/dataset.py
 datasets/
 checkpoints/
 outputs/
@@ -14,3 +15,12 @@ __pycache__/
 
 docx/
 zip/
+kaggle/
+
+# Local AI / Agent Configs
+.agent/
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+GEMINI.md

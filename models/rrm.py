@@ -1,18 +1,5 @@
 # ==============================================================================
-# [CẢI TIẾN v6 - RRM-G: REFLECTION REFINEMENT MODULE (hệ số theo vùng)]
 # Động lực (đo bằng diag_edges.py và oracle_r.py):
-#   - R̂ của G_R đúng hình dạng nhưng SAI BIÊN ĐỘ: trong vùng phản xạ mạnh chỉ ~1/4 - 1/2
-#     phản xạ thật, ở vùng xa lại dư; tỉ lệ R̂/phản xạ thật tương quan ρ = 0.52-0.79 với PSNR vùng mạnh.
-#   - Oracle: nhân R̂ với bản đồ hệ số MƯỢT (gain16) -> G_T giữ nguyên tăng +1.57 dB trên SIR²;
-#     nhân đều cả ảnh thì giảm. => cần hệ số THAY ĐỔI THEO VỊ TRÍ.
-#
-# RRM học bản đồ hệ số đó từ [I, R̂, I - R̂] + đặc trưng VGG của G_R (detach):
-#   tầng 1 (1/4): concat VGG relu3 (nén 16 kênh) -> 2 x conv3x3 (32)
-#   tầng 2 (1/8): conv stride 2 (64) -> concat VGG relu4 (nén 16) -> conv1x1 -> 3 khối dư conv giãn d=1,2,4
-#   head g: log g = g_range·tanh(z1)  (g ∈ [0.25, 4] với g_range = ln 4)
-#   head b: b = b_range·tanh(z2)      (b ∈ [-0.05, 0.05])
-#   R̂' = clamp(up8(g)·R̂ + up8(b), 0, 1)     (upsample bilinear -> bản đồ tự mượt)
-# Hai head KHỞI TẠO 0 -> g = 1, b = 0 -> R̂' = R̂: lúc bắt đầu khớp tuyệt đối mô hình nền (v2 λ0.5).
 # ==============================================================================
 import math
 import torch
@@ -23,12 +10,10 @@ import torch.nn.functional as F
 class RRM(nn.Module):
     def __init__(self, c1=32, c2=64, vgg_ch=16, g_range=math.log(4.0), b_range=0.05):
         super(RRM, self).__init__()
-        # [v6.1 - CHUẨN HOÁ]: đặc trưng VGG của G_R có biên độ rất lớn (hàng chục - hàng trăm) ->
-        # không chuẩn hoá thì head (dù trọng số ~1e-5) vẫn bão hoà tanh ngay -> g dính biên (đo được ở lần train đầu).
-        # GroupNorm sau mỗi khối giữ đặc trưng ở thang O(1) (an toàn với batch_size = 1).
+        # đặc trưng VGG của G_R có biên độ rất lớn (hàng chục - hàng trăm) ->
         gn = lambda c: nn.GroupNorm(8 if c % 8 == 0 else 1, c)
-        self.vgg3 = nn.Sequential(nn.Conv2d(256, vgg_ch, kernel_size=1), gn(vgg_ch))   # VGG relu3_4 (1/4)
-        self.vgg4 = nn.Sequential(nn.Conv2d(512, vgg_ch, kernel_size=1), gn(vgg_ch))   # VGG relu4_4 (1/8)
+        self.vgg3 = nn.Sequential(nn.Conv2d(256, vgg_ch, kernel_size=1), gn(vgg_ch))  # VGG relu3_4 (1/4)
+        self.vgg4 = nn.Sequential(nn.Conv2d(512, vgg_ch, kernel_size=1), gn(vgg_ch))  # VGG relu4_4 (1/8)
         self.level1 = nn.Sequential(
             nn.Conv2d(9 + vgg_ch, c1, 3, padding=1), gn(c1), nn.GELU(),
             nn.Conv2d(c1, c1, 3, padding=1), gn(c1), nn.GELU())
@@ -47,8 +32,8 @@ class RRM(nn.Module):
         self.register_buffer('b_range', torch.tensor(float(b_range)))
         # chế độ chạy (chỉ dùng khi đánh giá ablation): 'normal' | 'off' (g=1,b=0) | 'mean' (g, b hằng theo ảnh)
         self.mode = 'normal'
-        self.last_logg = None      # log g ở 1/8 (giữ gradient, dùng cho L_g)
-        self.last_raw = None       # R̂ trước khi tinh chỉnh
+        self.last_logg = None  # log g ở 1/8 (giữ gradient, dùng cho L_g)
+        self.last_raw = None  # R̂ trước khi tinh chỉnh
         self.stats = None
         self.h_abs = 0.0
         self.z_abs = 0.0
@@ -67,7 +52,7 @@ class RRM(nn.Module):
         v4 = F.interpolate(self.vgg4(f4.detach()), size=h.shape[-2:], mode='bilinear', align_corners=False)
         h = self.fuse(torch.cat([h, v4], dim=1))
         for conv, nrm in zip(self.res, self.res_norm):
-            h = h + conv(F.gelu(nrm(h)))           # khối dư pre-norm
+            h = h + conv(F.gelu(nrm(h)))  # khối dư pre-norm
         h = self.out_norm(h)
         self.h_abs = h.detach().abs().mean().item()
         logg = self.g_range * torch.tanh(self.head_g(h))

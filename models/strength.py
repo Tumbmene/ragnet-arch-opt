@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# *- coding: utf-8 -*-
 """
 [v11] Bản đồ ĐỘ ĐẬM phản xạ S dùng chung cho 2 stage.
 
@@ -39,7 +39,7 @@ class StrengthHead(nn.Module):
 
     def forward(self, z4):
         h = self.body(z4)
-        return torch.sigmoid(self.out(h)), h            # S (B,1,h8,w8), h_S (B,mid,h8,w8)
+        return torch.sigmoid(self.out(h)), h  # S (B,1,h8,w8), h_S (B,mid,h8,w8)
 
 
 class FiLM(nn.Module):

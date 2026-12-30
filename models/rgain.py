@@ -1,18 +1,5 @@
 # ==============================================================================
-# [v10 - RGAIN: HIỆU CHỈNH BIÊN ĐỘ R̂ THEO DẢI TẦN, TRƯỚC KHI VÀO G_T]
 # Động lực (đo trên v9, xem diag_strong.py / oracle_band.py):
-#   - Phần phản xạ còn sót ở vùng mạnh do R̂ đoán THIẾU (tương quan 0.95); G_T không tự bù (α ≈ 1).
-#   - Oracle: R̂ cần nhân ×1.3 (vùng mạnh) / ×2 (vùng đậm) ở dải LL3, ×0.5 ở vùng sạch;
-#     H2, H1 gần đúng (≈ 0.95). Nhân đúng hệ số -> +2.07 dB (G_T giữ nguyên), chỉ LL3 đã đủ.
-#   - Hệ số HẰNG thì hỏng (−0.57 dB) -> phải học theo vùng.
-# Cách làm:
-#   R̂ --Haar 3 tầng--> LL3 (1/8) · s_LL | H3 (1/8) · s_H3 | H2 (1/4) · s_H2 | H1 (1/2) · s_H1 --IDWT--> R̂'
-#   s_b(x) là bản đồ ở lưới 1/8 (dùng chung 3 kênh màu), phóng bilinear lên kích thước dải.
-#   Biên độ bậc thang (mặc định): LL3 [0.25, 4], H3 [0.5, 2.5], H2 [0.7, 1.5], H1 [0.8, 1.25].
-#   Head khởi tạo 0 -> s = 1 -> R̂' = R̂ (kể cả đường gradient) -> lúc bắt đầu y hệt v9.
-#   Gợi ý (tính từ R̂.detach()): LL3 của I, R̂, I−R̂ | năng lượng cạnh 3 tầng | tương quan còn sót
-#   giữa cạnh của I−R̂ và R̂ | M̂ mean/max | z3 của G_R (nén, detach) | thống kê toàn ảnh.
-#   Học bằng loss của T (qua G_T) + λ·|log s| (đặt ở solver). G_R chỉ nhận gradient qua phép nhân s·R̂.
 # ==============================================================================
 import math
 import torch
@@ -48,13 +35,13 @@ class RGain(nn.Module):
         self.res = nn.ModuleList([nn.Conv2d(width, width, 3, padding=d, dilation=d) for d in (1, 2, 4)])
         self.res_norm = nn.ModuleList([_gn(width) for _ in (1, 2, 4)])
         self.out_norm = _gn(width)
-        self.head = nn.Conv2d(width, 4, 1)          # log s cho LL3, H3, H2, H1
+        self.head = nn.Conv2d(width, 4, 1)  # log s cho LL3, H3, H2, H1
         nn.init.zeros_(self.head.weight)
         nn.init.zeros_(self.head.bias)
         rng = torch.tensor([ll_range, h3_range, h2_range, h1_range], dtype=torch.float32)
-        self.register_buffer('log_lo', -torch.log(rng[:, 0]))   # > 0
-        self.register_buffer('log_hi', torch.log(rng[:, 1]))    # > 0
-        self.last_logs = None     # (B,4,h,w) log s ở 1/8, giữ gradient cho ràng buộc |log s|
+        self.register_buffer('log_lo', -torch.log(rng[:, 0]))  # > 0
+        self.register_buffer('log_hi', torch.log(rng[:, 1]))  # > 0
+        self.last_logs = None
         self.stats = None
 
     @staticmethod
@@ -145,7 +132,7 @@ def detect_rgain(state_T):
 
 
 # ------------------------------------------------------------------------------
-# [v10b]: NHÃN g* (đúng công thức oracle_band.py) để giám sát trực tiếp RGain
+# NHÃN g* (đúng công thức oracle_band.py) để giám sát trực tiếp RGain
 # ------------------------------------------------------------------------------
 def _amp(d, b):
     k = LEVEL[b]

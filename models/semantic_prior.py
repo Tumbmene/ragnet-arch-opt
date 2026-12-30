@@ -1,18 +1,13 @@
 # ==============================================================================
-# [CẢI TIẾN v4 - TIÊN NGHIỆM NGỮ NGHĨA TỪ BACKBONE PRETRAIN IMAGENET]
-# - Backbone lai CNN + Transformer đã pretrain (mặc định MaxViT-T, timm), ĐÓNG BĂNG hoàn toàn
-#   (không gradient, luôn eval -> BatchNorm trong MBConv không bị cập nhật).
-# - Lấy đặc trưng ở độ phân giải 1/8 và 1/16 (MaxViT-T: 128 và 256 kênh).
-# - Adapter (phần DUY NHẤT được học): LN -> conv1x1 -> GELU -> conv1x1 (KHỞI TẠO 0)
-#   -> lúc bắt đầu cộng thêm 0, mô hình khớp tuyệt đối với v2 (giữ pretrain RAGNet).
+# Backbone lai CNN + Transformer đã pretrain (mặc định MaxViT-T, timm), ĐÓNG BĂNG hoàn toàn
 # ==============================================================================
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 BACKBONES = {
-    'maxvit': 'maxvit_tiny_tf_384.in1k',     # lai: MBConv + block attention + grid attention
-    'convnext': 'convnext_tiny.fb_in1k',     # dự phòng: CNN hiện đại
+    'maxvit': 'maxvit_tiny_tf_384.in1k',  # lai: MBConv + block attention + grid attention
+    'convnext': 'convnext_tiny.fb_in1k',  # dự phòng: CNN hiện đại
 }
 IMNET_MEAN = (0.485, 0.456, 0.406)
 IMNET_STD = (0.229, 0.224, 0.225)
@@ -77,7 +72,7 @@ class SemanticPrior(nn.Module):
         chs = [probe.feature_info.channels()[i] for i in idx]
         del probe
         kw = dict(features_only=True, out_indices=idx)
-        if pretrained and weights:          # Kaggle không có Internet: trỏ tới file trọng số đã tải sẵn
+        if pretrained and weights:
             kw['pretrained_cfg_overlay'] = dict(file=weights)
         self.backbone = timm.create_model(name, pretrained=pretrained, **kw)
         for p in self.backbone.parameters():
@@ -92,12 +87,12 @@ class SemanticPrior(nn.Module):
 
     def train(self, mode=True):
         super(SemanticPrior, self).train(mode)
-        self.backbone.eval()                # backbone LUÔN ở eval (BN, dropout cố định)
+        self.backbone.eval()  # backbone LUÔN ở eval (BN, dropout cố định)
         return self
 
     @torch.no_grad()
     def extract(self, img_bgr):
-        x = img_bgr[:, [2, 1, 0]]           # ảnh đọc bằng cv2 là BGR -> RGB như ImageNet
+        x = img_bgr[:, [2, 1, 0]]  # ảnh đọc bằng cv2 là BGR -> RGB như ImageNet
         x = F.interpolate(x, size=(self.img_size, self.img_size), mode='bilinear', align_corners=False)
         x = (x - self.mean) / self.std
         f8, f16 = self.backbone(x)

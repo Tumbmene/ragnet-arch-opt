@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# *- coding: utf-8 -*-
 """
 eval_compare.py - So sánh 2 checkpoint (Full loss vs Full loss + SACM) trên các tập test.
 
@@ -40,14 +40,14 @@ from torch.utils.data import Dataset, DataLoader
 from models.GT import GT_Model
 from models.GR import GR_Model
 from models.encoder_build import encoder
-from models.semantic_prior import detect_backbone   # [v4]
-from models.gic import detect_gic                    # [v5]
-from models.rrm import detect_rrm                    # [v6]
-from models.rlh import detect_rlh, detect_loc, detect_rlh_lap, detect_rlh_out   # [v8], [RLH v2], [v9gB]
-from models.band_sacm import detect_v9               # [v9]
+from models.semantic_prior import detect_backbone
+from models.gic import detect_gic
+from models.rrm import detect_rrm
+from models.rlh import detect_rlh, detect_loc, detect_rlh_lap, detect_rlh_out  # ,
+from models.band_sacm import detect_v9
 from models.rgain import detect_rgain
-from models.trate import detect_trate      # [v9gT]                # [v10]
-from models.strength import detect_strength, detect_strength_norm   # [v11], [v11b]
+from models.trate import detect_trate  # #
+from models.strength import detect_strength, detect_strength_norm
 from utils import index
 
 parser = argparse.ArgumentParser('So sánh Full loss vs SACM')
@@ -82,14 +82,14 @@ parser.add_argument('--ckpt_hf', default='', help='[v12] syncal + nhanh cao tan 
 parser.add_argument('--ckpt_fulln2', default='', help='[v12] fulln seed khac (do nhieu)')
 parser.add_argument('--ckpt_b2', default='', help='[v13] B2: v9g + ConvNeXt-T song song encoder')
 parser.add_argument('--ckpt_b3', default='', help='[v13] B3: v9g + đường tắt decoder sâu -> mịn')
-# [THÊM MỚI - v13b]: thêm checkpoint B2-deep, B2-noV, B2-seed7
+# thêm checkpoint B2-deep, B2-noV, B2-seed7
 parser.add_argument('--ckpt_b2deep', default='', help='[v13] B2 + stage3 ConvNeXt')
 parser.add_argument('--ckpt_b2nov', default='', help='[v13] B2 bỏ nhánh dọc')
 parser.add_argument('--ckpt_b2s7', default='', help='[v13] B2 seed 7')
-# [THÊM MỚI - ablation SACM]: checkpoint đối chứng TH2 (mask nhân) và TH3 (F_R cộng)
+# checkpoint đối chứng TH2 (mask nhân) và TH3 (F_R cộng)
 parser.add_argument('--ckpt_maskmul', default='', help='[ablation SACM - TH2] b2deep với mask_e dạng nhân (mul / mul2)')
 parser.add_argument('--ckpt_subadd', default='', help='[ablation SACM - TH3] b2deep với F_R dạng cộng (sub_mode=add)')
-# [THÊM MỚI - band_rag]: checkpoint Hướng B (band_mask), Hướng A (band_pconv) và Hướng C (band_hpconv)
+# checkpoint Hướng B (band_mask), Hướng A (band_pconv) và Hướng C (band_hpconv)
 parser.add_argument('--ckpt_band_mask', default='', help='[band_rag - Hướng B] SPF-B2 với SACM + Mask theo dải')
 parser.add_argument('--ckpt_band_mask_residual', default='', help='[band_rag] Hướng B với residual theo M̂ sau partial conv')
 parser.add_argument('--ckpt_band_mask_residual_nature', default='', help='[band_rag] Checkpoint residual train thêm dữ liệu Nature')
@@ -144,7 +144,7 @@ if any(not 0.0 <= scale <= 1.0 for scale in args.band_mask_scales):
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
 
-# ----------------------------------------------------------------------------- dữ liệu
+# dữ liệu
 def find_dir(name, parent_hint=None):
     """Tìm thư mục test trong search_root: có blended/ và transmission_layer/."""
     for root, dirs, _ in os.walk(args.search_root):
@@ -195,10 +195,10 @@ class TestDataset(Dataset):
         return self.to_tensor(blended), self.to_tensor(trans), name
 
 
-# ----------------------------------------------------------------------------- model
+# model
 def _read_ckpt(path):
     ck = torch.load(path, map_location='cpu', weights_only=False)
-    if 'GT_state' not in ck and 'state_dict_T' in ck:      # định dạng pretrain.pth gốc
+    if 'GT_state' not in ck and 'state_dict_T' in ck:  # định dạng pretrain.pth gốc
         ck = {'GT_state': ck['state_dict_T'], 'GR_state': ck['state_dict_R'], 'epoch': ck.get('epoch', 'pretrain')}
     return ck
 
@@ -218,8 +218,7 @@ def _average_ckpts(paths):
     return out
 
 
-# [CODE CŨ GIỮ LẠI BẰNG #]: from models.semfuse import detect_sem, detect_dsc   # [v13]
-from models.semfuse import detect_sem, detect_dsc, detect_sem_vertical, detect_sem_deep   # [THÊM MỚI - v13b] [v13]
+from models.semfuse import detect_sem, detect_dsc, detect_sem_vertical, detect_sem_deep
 
 
 def load_models(ckpt_path, use_sacm=None):
@@ -229,10 +228,10 @@ def load_models(ckpt_path, use_sacm=None):
     use_sacm = any('.sacm.' in k for k in ck['GT_state'])
     version = 'v2' if any('head_mask' in k for k in ck['GT_state']) else 'v1'
     enc_I, enc_R, enc = encoder(), encoder(), encoder()
-    bb_t, bb_r = detect_backbone(ck['GT_state']), detect_backbone(ck['GR_state'])   # [v4]
-    use_gic, gic_use_r = detect_gic(ck['GT_state'])      # [v5]
-    st_r, st_t = detect_strength(ck['GR_state'], ck['GT_state'])   # [v11]
-    if st_t and 's_norm' not in ck['GT_state']:          # [v11b]: checkpoint v11 cũ -> thang 0.3
+    bb_t, bb_r = detect_backbone(ck['GT_state']), detect_backbone(ck['GR_state'])
+    use_gic, gic_use_r = detect_gic(ck['GT_state'])
+    st_r, st_t = detect_strength(ck['GR_state'], ck['GT_state'])
+    if st_t and 's_norm' not in ck['GT_state']:  # checkpoint v11 cũ -> thang 0.3
         ck['GT_state']['s_norm'] = torch.tensor(0.3)
     gt = GT_Model(enc_I, enc_R, use_sacm=use_sacm, sacm_version=version,
                   use_prior=bb_t is not None, prior_backbone=bb_t or 'maxvit', prior_pretrained=False,
@@ -240,21 +239,19 @@ def load_models(ckpt_path, use_sacm=None):
                   **detect_v9(ck['GT_state']), **detect_rgain(ck['GT_state']), **detect_trate(ck['GT_state']), use_strength=st_t,
                   strength_norm=detect_strength_norm(ck['GT_state']),
                   band_loc=detect_rlh_out(ck['GR_state']) == 2,
-                  # [CODE CŨ GIỮ LẠI BẰNG #]: use_sem=detect_sem(ck['GT_state']), sem_pretrained=False, use_dsc=detect_dsc(ck['GT_state'])).to(device)   # [v13]
-                  use_sem=detect_sem(ck['GT_state']), sem_pretrained=False, use_dsc=detect_dsc(ck['GT_state']), sem_vertical=detect_sem_vertical(ck['GT_state']), sem_deep=detect_sem_deep(ck['GT_state'])).to(device)   # [THÊM MỚI - v13b] [v13]
+                  use_sem=detect_sem(ck['GT_state']), sem_pretrained=False, use_dsc=detect_dsc(ck['GT_state']), sem_vertical=detect_sem_vertical(ck['GT_state']), sem_deep=detect_sem_deep(ck['GT_state'])).to(device)
     gt.sacm_version_tag = version
-    # [STAGE 1]: nhận G_R có Transformer hay không
+    # nhận G_R có Transformer hay không
     use_tb = any(k.startswith('tb') for k in ck['GR_state'])
     tb_blocks = len({k.split('.')[2] for k in ck['GR_state'] if k.startswith('tb4.blocks.')}) if use_tb else 1
-    use_rrm = detect_rrm(ck['GR_state'])                 # [v6]
+    use_rrm = detect_rrm(ck['GR_state'])
     gr = GR_Model(enc, use_tb=use_tb, tb_blocks=tb_blocks,
                   use_prior=bb_r is not None, prior_backbone=bb_r or 'maxvit', prior_pretrained=False,
                   use_rrm=use_rrm, use_rlh=detect_rlh(ck['GR_state']), use_strength=st_r,
                   rlh_lap=detect_rlh_lap(ck['GR_state']), rlh_out=detect_rlh_out(ck['GR_state']),
                   use_hfd=any(k.startswith('hfd.') for k in ck['GR_state']),
-                  # [CODE CŨ GIỮ LẠI BẰNG #]: use_sem=detect_sem(ck['GR_state']), sem_pretrained=False, use_dsc=detect_dsc(ck['GR_state'])).to(device)   # [HF], [v13]
-                  use_sem=detect_sem(ck['GR_state']), sem_pretrained=False, use_dsc=detect_dsc(ck['GR_state']), sem_vertical=detect_sem_vertical(ck['GR_state']), sem_deep=detect_sem_deep(ck['GR_state'])).to(device)   # [THÊM MỚI - v13b] [HF], [v13]
-    gt.bind_gr(gr)                                       # [v8]
+                  use_sem=detect_sem(ck['GR_state']), sem_pretrained=False, use_dsc=detect_dsc(ck['GR_state']), sem_vertical=detect_sem_vertical(ck['GR_state']), sem_deep=detect_sem_deep(ck['GR_state'])).to(device)  # [HF],
+    gt.bind_gr(gr)
     gt.load_state_dict(ck['GT_state'], strict=True)
     gr.load_state_dict(ck['GR_state'], strict=True)
     gt.eval(); gr.eval()
@@ -267,10 +264,9 @@ CAPTURE = {}
 
 
 def sacm_hook(level, version='v1'):
-    # v1: output = (alpha, conf)   -> conf1 ép conf = 1
-    # v2: output = (alpha, dlogit) -> conf1 ép dlogit = 0 (tắt 3B, mask về như RAGNet gốc)
+    # v1: output = (alpha, conf) -> conf1 ép conf = 1
     def hook(module, inputs, output):
-        if getattr(module, 'is_band', False):   # [v9]: BandSACM trả (F_diff, dlogit) -> chỉ ghi dlogit, không can thiệp
+        if getattr(module, 'is_band', False):
             CAPTURE[(version, level)] = (output[0].new_ones(1, 1, *output[1].shape[-2:]).mean(1)[0].cpu().numpy(), output[1].mean(1)[0].detach().cpu().numpy())
             return output
         alpha, conf = output
@@ -283,7 +279,7 @@ def sacm_hook(level, version='v1'):
     return hook
 
 
-# ----------------------------------------------------------------------------- vùng & PSNR
+# vùng & PSNR
 def bin_masks(img_in, img_gt):
     """3 vùng theo ngưỡng của paper trên |I - T| (đã làm mượt): b0 < ξ <= b1 < ϕ <= b2."""
     lo, hi = [float(x) for x in args.bins.split(',')]
@@ -350,29 +346,24 @@ def parse_s_mode(mode):
     return (float(mt.group(1)) if mt.group(1) else None, float(mt.group(2)) if mt.group(2) else 0.0)
 
 
-# ----------------------------------------------------------------------------- chạy
+# chạy
 def run_models():
     models = {}
     if args.ckpt_pretrain:
         models['pretrain'] = load_models(args.ckpt_pretrain)
     if args.ckpt_full:
         models['full'] = load_models(args.ckpt_full, False)
-    if args.ckpt_fulln:   # [NATURE]
+    if args.ckpt_fulln:
         models['fulln'] = load_models(args.ckpt_fulln, False)
     for _nm, _p in (('syncal', args.ckpt_syncal), ('hf', args.ckpt_hf), ('fulln2', args.ckpt_fulln2),
-                    ('hfo', args.ckpt_hfo), ('sharp', args.ckpt_sharp)):   # [v12]
+                    ('hfo', args.ckpt_hfo), ('sharp', args.ckpt_sharp)):
         if _p:
             models[_nm] = load_models(_p, False)
-    if args.ckpt_ctrln:   # [NATURE]
+    if args.ckpt_ctrln:
         models['ctrln'] = load_models(args.ckpt_ctrln, False)
-    if args.ckpt_papern:  # [NATURE]
+    if args.ckpt_papern:
         models['papern'] = load_models(args.ckpt_papern, False)
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name, path in (('sacm', args.ckpt_sacm), ('sacm2', args.ckpt_sacm2), ('v3', args.ckpt_v3), ('v4', args.ckpt_v4), ('gic', args.ckpt_gic), ('rrm', args.ckpt_rrm), ('v7', args.ckpt_v7), ('v8', args.ckpt_v8), ('v9', args.ckpt_v9), ('v9g', args.ckpt_v9g), ('v10', args.ckpt_v10), ('v9s', args.ckpt_v9s), ('v9c', args.ckpt_v9c), ('v11', args.ckpt_v11), ('v11b', args.ckpt_v11b), ('v12', args.ckpt_v12), ('v9gn', args.ckpt_v9gn), ('v11n', args.ckpt_v11n), ('v9gL', args.ckpt_v9gL), ('v9gB', args.ckpt_v9gB), ('v9gD', args.ckpt_v9gD), ('v9gBD', args.ckpt_v9gBD), ('v9gBDp', args.ckpt_v9gBDp), ('v9gT', args.ckpt_v9gT), ('v9gM', args.ckpt_v9gM), ('v9gn2', args.ckpt_v9gn2), ('b2', args.ckpt_b2), ('b3', args.ckpt_b3), ('avg', args.ckpt_avg)):
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name, path in (('sacm', args.ckpt_sacm), ('sacm2', args.ckpt_sacm2), ('v3', args.ckpt_v3), ('v4', args.ckpt_v4), ('gic', args.ckpt_gic), ('rrm', args.ckpt_rrm), ('v7', args.ckpt_v7), ('v8', args.ckpt_v8), ('v9', args.ckpt_v9), ('v9g', args.ckpt_v9g), ('v10', args.ckpt_v10), ('v9s', args.ckpt_v9s), ('v9c', args.ckpt_v9c), ('v11', args.ckpt_v11), ('v11b', args.ckpt_v11b), ('v12', args.ckpt_v12), ('v9gn', args.ckpt_v9gn), ('v11n', args.ckpt_v11n), ('v9gL', args.ckpt_v9gL), ('v9gB', args.ckpt_v9gB), ('v9gD', args.ckpt_v9gD), ('v9gBD', args.ckpt_v9gBD), ('v9gBDp', args.ckpt_v9gBDp), ('v9gT', args.ckpt_v9gT), ('v9gM', args.ckpt_v9gM), ('v9gn2', args.ckpt_v9gn2), ('b2', args.ckpt_b2), ('b3', args.ckpt_b3), ('b23', args.ckpt_b23), ('avg', args.ckpt_avg)):
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name, path in (('sacm', args.ckpt_sacm), ('sacm2', args.ckpt_sacm2), ('v3', args.ckpt_v3), ('v4', args.ckpt_v4), ('gic', args.ckpt_gic), ('rrm', args.ckpt_rrm), ('v7', args.ckpt_v7), ('v8', args.ckpt_v8), ('v9', args.ckpt_v9), ('v9g', args.ckpt_v9g), ('v10', args.ckpt_v10), ('v9s', args.ckpt_v9s), ('v9c', args.ckpt_v9c), ('v11', args.ckpt_v11), ('v11b', args.ckpt_v11b), ('v12', args.ckpt_v12), ('v9gn', args.ckpt_v9gn), ('v11n', args.ckpt_v11n), ('v9gL', args.ckpt_v9gL), ('v9gB', args.ckpt_v9gB), ('v9gD', args.ckpt_v9gD), ('v9gBD', args.ckpt_v9gBD), ('v9gBDp', args.ckpt_v9gBDp), ('v9gT', args.ckpt_v9gT), ('v9gM', args.ckpt_v9gM), ('v9gn2', args.ckpt_v9gn2), ('b2', args.ckpt_b2), ('b3', args.ckpt_b3), ('b23', args.ckpt_b23), ('b2deep', args.ckpt_b2deep), ('b2nov', args.ckpt_b2nov), ('b2s7', args.ckpt_b2s7), ('avg', args.ckpt_avg)):   # [THÊM MỚI - v13b]
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name, path in (('sacm', args.ckpt_sacm), ('sacm2', args.ckpt_sacm2), ('v3', args.ckpt_v3), ('v4', args.ckpt_v4), ('gic', args.ckpt_gic), ('rrm', args.ckpt_rrm), ('v7', args.ckpt_v7), ('v8', args.ckpt_v8), ('v9', args.ckpt_v9), ('v9g', args.ckpt_v9g), ('v10', args.ckpt_v10), ('v9s', args.ckpt_v9s), ('v9c', args.ckpt_v9c), ('v11', args.ckpt_v11), ('v11b', args.ckpt_v11b), ('v12', args.ckpt_v12), ('v9gn', args.ckpt_v9gn), ('v11n', args.ckpt_v11n), ('v9gL', args.ckpt_v9gL), ('v9gB', args.ckpt_v9gB), ('v9gD', args.ckpt_v9gD), ('v9gBD', args.ckpt_v9gBD), ('v9gBDp', args.ckpt_v9gBDp), ('v9gT', args.ckpt_v9gT), ('v9gM', args.ckpt_v9gM), ('v9gn2', args.ckpt_v9gn2), ('b2', args.ckpt_b2), ('b3', args.ckpt_b3), ('b23', args.ckpt_b23), ('b2deep', args.ckpt_b2deep), ('b2nov', args.ckpt_b2nov), ('b2s7', args.ckpt_b2s7), ('maskmul', args.ckpt_maskmul), ('subadd', args.ckpt_subadd), ('avg', args.ckpt_avg)):   # [THÊM MỚI - ablation SACM]
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name, path in (('sacm', args.ckpt_sacm), ..., ('band_mask', args.ckpt_band_mask), ('band_pconv', args.ckpt_band_pconv), ('avg', args.ckpt_avg)):
-    for name, path in (('sacm', args.ckpt_sacm), ('sacm2', args.ckpt_sacm2), ('v3', args.ckpt_v3), ('v4', args.ckpt_v4), ('gic', args.ckpt_gic), ('rrm', args.ckpt_rrm), ('v7', args.ckpt_v7), ('v8', args.ckpt_v8), ('v9', args.ckpt_v9), ('v9g', args.ckpt_v9g), ('v10', args.ckpt_v10), ('v9s', args.ckpt_v9s), ('v9c', args.ckpt_v9c), ('v11', args.ckpt_v11), ('v11b', args.ckpt_v11b), ('v12', args.ckpt_v12), ('v9gn', args.ckpt_v9gn), ('v11n', args.ckpt_v11n), ('v9gL', args.ckpt_v9gL), ('v9gB', args.ckpt_v9gB), ('v9gD', args.ckpt_v9gD), ('v9gBD', args.ckpt_v9gBD), ('v9gBDp', args.ckpt_v9gBDp), ('v9gT', args.ckpt_v9gT), ('v9gM', args.ckpt_v9gM), ('v9gn2', args.ckpt_v9gn2), ('b2', args.ckpt_b2), ('b3', args.ckpt_b3), ('b23', args.ckpt_b23), ('b2deep', args.ckpt_b2deep), ('b2nov', args.ckpt_b2nov), ('b2s7', args.ckpt_b2s7), ('maskmul', args.ckpt_maskmul), ('subadd', args.ckpt_subadd), ('band_mask', args.ckpt_band_mask), ('band_pconv', args.ckpt_band_pconv), ('band_hpconv', args.ckpt_band_hpconv), ('avg', args.ckpt_avg)):   # [THÊM MỚI - band_rag]
+    for name, path in (('sacm', args.ckpt_sacm), ('sacm2', args.ckpt_sacm2), ('v3', args.ckpt_v3), ('v4', args.ckpt_v4), ('gic', args.ckpt_gic), ('rrm', args.ckpt_rrm), ('v7', args.ckpt_v7), ('v8', args.ckpt_v8), ('v9', args.ckpt_v9), ('v9g', args.ckpt_v9g), ('v10', args.ckpt_v10), ('v9s', args.ckpt_v9s), ('v9c', args.ckpt_v9c), ('v11', args.ckpt_v11), ('v11b', args.ckpt_v11b), ('v12', args.ckpt_v12), ('v9gn', args.ckpt_v9gn), ('v11n', args.ckpt_v11n), ('v9gL', args.ckpt_v9gL), ('v9gB', args.ckpt_v9gB), ('v9gD', args.ckpt_v9gD), ('v9gBD', args.ckpt_v9gBD), ('v9gBDp', args.ckpt_v9gBDp), ('v9gT', args.ckpt_v9gT), ('v9gM', args.ckpt_v9gM), ('v9gn2', args.ckpt_v9gn2), ('b2', args.ckpt_b2), ('b3', args.ckpt_b3), ('b23', args.ckpt_b23), ('b2deep', args.ckpt_b2deep), ('b2nov', args.ckpt_b2nov), ('b2s7', args.ckpt_b2s7), ('maskmul', args.ckpt_maskmul), ('subadd', args.ckpt_subadd), ('band_mask', args.ckpt_band_mask), ('band_pconv', args.ckpt_band_pconv), ('band_hpconv', args.ckpt_band_hpconv), ('avg', args.ckpt_avg)):
         if not path:
             continue
         models[name] = load_models(path)
@@ -404,12 +395,7 @@ def run_models():
             runs.append((name, 'normal'))
     if 'avg' in models and not models['avg'][0].use_sacm:
         runs.append(('avg', 'normal'))
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name in ('sacm', 'sacm2', 'v3', 'v4', 'gic', 'rrm', 'v7', 'v8', 'v9', 'v9g', 'v10', 'v9s', 'v9c', 'v11', 'v11b', 'v12', 'v9gn', 'v11n', 'v9gL', 'v9gB', 'v9gD', 'v9gBD', 'v9gBDp', 'v9gT', 'v9gM', 'v9gn2', 'b2', 'b3', 'avg'):
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name in ('sacm', 'sacm2', 'v3', 'v4', 'gic', 'rrm', 'v7', 'v8', 'v9', 'v9g', 'v10', 'v9s', 'v9c', 'v11', 'v11b', 'v12', 'v9gn', 'v11n', 'v9gL', 'v9gB', 'v9gD', 'v9gBD', 'v9gBDp', 'v9gT', 'v9gM', 'v9gn2', 'b2', 'b3', 'b23', 'avg'):
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name in ('sacm', 'sacm2', 'v3', 'v4', 'gic', 'rrm', 'v7', 'v8', 'v9', 'v9g', 'v10', 'v9s', 'v9c', 'v11', 'v11b', 'v12', 'v9gn', 'v11n', 'v9gL', 'v9gB', 'v9gD', 'v9gBD', 'v9gBDp', 'v9gT', 'v9gM', 'v9gn2', 'b2', 'b3', 'b23', 'b2deep', 'b2nov', 'b2s7', 'avg'):   # [THÊM MỚI - v13b]
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name in ('sacm', 'sacm2', 'v3', 'v4', 'gic', 'rrm', 'v7', 'v8', 'v9', 'v9g', 'v10', 'v9s', 'v9c', 'v11', 'v11b', 'v12', 'v9gn', 'v11n', 'v9gL', 'v9gB', 'v9gD', 'v9gBD', 'v9gBDp', 'v9gT', 'v9gM', 'v9gn2', 'b2', 'b3', 'b23', 'b2deep', 'b2nov', 'b2s7', 'maskmul', 'subadd', 'avg'):   # [THÊM MỚI - ablation SACM]
-    # [CODE CŨ GIỮ LẠI BẰNG #]: for name in ('sacm', ..., 'band_mask', 'band_pconv', 'avg'):
-    for name in ('sacm', 'sacm2', 'v3', 'v4', 'gic', 'rrm', 'v7', 'v8', 'v9', 'v9g', 'v10', 'v9s', 'v9c', 'v11', 'v11b', 'v12', 'v9gn', 'v11n', 'v9gL', 'v9gB', 'v9gD', 'v9gBD', 'v9gBDp', 'v9gT', 'v9gM', 'v9gn2', 'b2', 'b3', 'b23', 'b2deep', 'b2nov', 'b2s7', 'maskmul', 'subadd', 'band_mask', 'band_pconv', 'band_hpconv', 'avg'):   # [THÊM MỚI - band_rag]
+    for name in ('sacm', 'sacm2', 'v3', 'v4', 'gic', 'rrm', 'v7', 'v8', 'v9', 'v9g', 'v10', 'v9s', 'v9c', 'v11', 'v11b', 'v12', 'v9gn', 'v11n', 'v9gL', 'v9gB', 'v9gD', 'v9gBD', 'v9gBDp', 'v9gT', 'v9gM', 'v9gn2', 'b2', 'b3', 'b23', 'b2deep', 'b2nov', 'b2s7', 'maskmul', 'subadd', 'band_mask', 'band_pconv', 'band_hpconv', 'avg'):
         if name == 'avg' and 'avg' in models and not models['avg'][0].use_sacm:
             continue
         if name in models:
@@ -417,7 +403,7 @@ def run_models():
     for name, _ in residual_paths:
         if name in models:
             runs += [(name, mode.strip()) for mode in args.modes.split(',') if mode.strip()]
-    if args.s_modes:   # [v12-eval]: chỉ áp cho model có nhánh S trong G_T
+    if args.s_modes:  # chỉ áp cho model có nhánh S trong G_T
         sm = [x.strip() for x in args.s_modes.split(',') if x.strip()]
         for x in sm:
             assert parse_s_mode(x) is not None, f'--s_modes sai cú pháp: {x}'
@@ -432,7 +418,6 @@ def run_models():
 
         def scale_band_delta(_module, _inputs, output):
             # BandRAGBranch trả dx_m trước phép cộng vào x * mask trong GT.py.
-            # Hệ số 0 tắt riêng dx_m; hệ số 1 trả nguyên đầu ra của checkpoint.
             scale = scales.get(MODE['value'], 1.0)
             dx_m, dy_pc = output
             return (dx_m * scale, dy_pc) if scale != 1.0 else output
@@ -467,18 +452,18 @@ def run_models():
             for model_name, mode in runs:
                 gt_m, gr_m = models[model_name]
                 MODE['value'] = 'normal' if mode == 'tta' else mode
-                sp = parse_s_mode(mode)                    # [v12-eval]: thang / ngưỡng S̃ tạm thời
+                sp = parse_s_mode(mode)  # thang / ngưỡng S̃ tạm thời
                 gt_m.s_norm_eval, gt_m.s_thr = (sp if sp is not None else (None, 0.0))
                 if sp is not None:
                     MODE['value'] = 'normal'
-                # [v6]: chế độ ablation của RRM (chỉ có tác dụng với checkpoint có RRM)
+                # chế độ ablation của RRM (chỉ có tác dụng với checkpoint có RRM)
                 if getattr(gr_m, 'use_rrm', False):
                     gr_m.rrm.mode = {'rrm0': 'off', 'rrmmean': 'mean'}.get(mode, 'normal')
                 CAPTURE.clear()
                 with torch.no_grad():
                     R = gr_m(image)
                     out, *_ = gt_m(image, R)
-                    if mode == 'tta':                      # lật ngang, chạy lại, lật về rồi lấy trung bình
+                    if mode == 'tta':  # lật ngang, chạy lại, lật về rồi lấy trung bình
                         imf = torch.flip(image, dims=[3])
                         outf, *_ = gt_m(imf, gr_m(imf))
                         out = (out + torch.flip(outf, dims=[3])) / 2
@@ -497,17 +482,17 @@ def run_models():
                     'psnr_heavy': masked_psnr(out_img, img_gt, b2),
                     'frac_none': float(b0.mean()), 'frac_mid': float(b1.mean()), 'frac_heavy': float(b2.mean()),
                 })
-                rows[-1]['gain'], rows[-1]['psnr_affine'] = intensity_stats(out_img, img_gt)   # [v8]
-                # [v5]: ghi lại a, b của GIC (trung bình 3 kênh) để phân tích
+                rows[-1]['gain'], rows[-1]['psnr_affine'] = intensity_stats(out_img, img_gt)
+                # ghi lại a, b của GIC (trung bình 3 kênh) để phân tích
                 g = getattr(gt_m, 'gic', None) if getattr(gt_m, 'use_gic', False) else None
                 rows[-1]['gic_a'] = float(g.last[0].mean()) if g is not None and g.last is not None else float('nan')
                 rows[-1]['gic_b'] = float(g.last[1].mean()) if g is not None and g.last is not None else float('nan')
-                # [v6]: hệ số g trung bình của RRM
+                # hệ số g trung bình của RRM
                 rm = getattr(gr_m, 'rrm', None) if getattr(gr_m, 'use_rrm', False) else None
                 rows[-1]['rrm_g'] = rm.stats[0] if rm is not None and rm.stats is not None and rm.mode != 'off' else float('nan')
                 if args.save_images and mode == 'normal':
                     cv2.imwrite(os.path.join(img_dir, f'{name}_{model_name}.png'), out_img)
-                    if args.save_r:   # [NATURE]: R̂ của G_R (chỉ 3 kênh màu)
+                    if args.save_r:  # R̂ của G_R (chỉ 3 kênh màu)
                         cv2.imwrite(os.path.join(img_dir, f'{name}_{model_name}_R.png'), index.tensor2im(R[:, :3]))
                 if args.save_maps and models[model_name][0].use_sacm and mode == 'normal':
                     ver = models[model_name][0].sacm_version_tag
@@ -515,7 +500,7 @@ def run_models():
             print(f'  {name}: ' + ' | '.join(
                 f"{r['model']}/{r['mode']} {r['psnr']:.2f}" for r in rows[-len(runs):]))
 
-    # ----- Real45: không có GT -> chỉ lưu ảnh kết quả để so sánh bằng mắt (như paper)
+    # Real45: không có GT -> chỉ lưu ảnh kết quả để so sánh bằng mắt (như paper)
     if args.real45 and os.path.isdir(args.real45):
         r45_dir = os.path.join(args.real45, 'blended') if os.path.isdir(os.path.join(args.real45, 'blended')) else args.real45
         out45 = os.path.join(args.out_dir, 'images', 'real45')
@@ -531,7 +516,7 @@ def run_models():
             for model_name in models:
                 MODE['value'] = 'normal'
                 gt_m, gr_m = models[model_name]
-                gt_m.s_norm_eval, gt_m.s_thr = None, 0.0   # [v12-eval]: Real45 luôn dùng thang đã train
+                gt_m.s_norm_eval, gt_m.s_thr = None, 0.0  # Real45 luôn dùng thang đã train
                 with torch.no_grad():
                     R = gr_m(x)
                     out, *_ = gt_m(x, R)
@@ -561,11 +546,11 @@ def load_rows(paths):
 
 
 def summarize(rows):
-    # ----- tổng hợp
+    # tổng hợp
     groups = defaultdict(list)
     for r in rows:
         groups[(r['dataset'], r['model'], r['mode'])].append(r)
-        # [NATURE]: ALL giữ đúng 4 tập (474 ảnh) để so được với các bản trước; nature20 báo riêng
+        # ALL giữ đúng 4 tập (474 ảnh) để so được với các bản trước; nature20 báo riêng
         if r['dataset'] != 'nature20':
             groups[('ALL', r['model'], r['mode'])].append(r)
     metrics = ['psnr', 'ssim', 'psnr_strong', 'psnr_band', 'psnr_weak']
@@ -602,7 +587,7 @@ def summarize(rows):
                   f"{d['psnr_mid']:>9.3f} ({d['frac_mid']*100:4.1f}%)"
                   f"{d['psnr_heavy']:>9.3f} ({d['frac_heavy']*100:4.1f}%)")
 
-    # ----- Wilcoxon theo cặp: SACM normal vs Full loss
+    # Wilcoxon theo cặp: SACM normal vs Full loss
     lines = []
     try:
         from scipy.stats import wilcoxon

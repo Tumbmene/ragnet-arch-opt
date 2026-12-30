@@ -9,16 +9,6 @@ def get_default_path(local_path, fallback_path):
     if os.path.exists(local_path):
         return local_path
     basename = os.path.basename(local_path.rstrip('/\\'))
-    # ==========================================================================
-    # [CODE CŨ GIỮ LẠI BẰNG #]:
-    # kaggle_input = '/kaggle/input'
-    # if os.path.exists(kaggle_input):
-    #     for root, dirs, _ in os.walk(kaggle_input):
-    #         if basename in dirs:
-    #             return os.path.join(root, basename)
-    # ==========================================================================
-    # [CẬP NHẬT TÁCH 3 DATASET]: Tìm cả thư mục (data/testsets) lẫn file (.pth)
-    # và bỏ qua các thư mục con chứa 16k ảnh để dò đường dẫn tức thì (<0.1s).
     kaggle_input = '/kaggle/input'
     skip_dirs = {'transmission_layer', 'reflection_layer', 'blended', 'PostcardDataset', 'SolidObjectDataset', 'WildSceneDataset', 'real20', 'real45'}
     if os.path.exists(kaggle_input):
@@ -50,7 +40,7 @@ parser.add_argument(
 parser.add_argument(
     '--syn_mode',
     default='original',
-    choices=['original', 'custom', 'spatial', 'phys', 'local', 'mix_local'],   # [v7]: + local, mix_local
+    choices=['original', 'custom', 'spatial', 'phys', 'local', 'mix_local'],
     help="Reflection synthesis mode: 'original' (100%% RAGNet paper Gaussian blur) or 'custom' (multi-mode Ghost+Defocus+Glare)"
 )
 
@@ -61,7 +51,6 @@ parser.add_argument(
     help='Path to VGG-19 pretrained checkpoint'
 )
 
-# [CODE CŨ GIỮ LẠI BẰNG #]: default='./checkpoint/pretrain.pth'
 parser.add_argument(
     '--pretrained_model',
     default=get_default_path('./checkpoint/pretrain.pth', 'G:/_Antigravity_/_RAGNET_/checkpoint/pretrain.pth'),
@@ -119,7 +108,6 @@ parser.add_argument(
     help="Learning rate for pretrained backbone (fine-tuning recommendation: 2e-5; from scratch: 1e-4)"
 )
 
-# [CODE CŨ GIỮ LẠI]: default=1e-4
 parser.add_argument(
     '--sacm_lr',
     default=3e-5,
@@ -127,7 +115,7 @@ parser.add_argument(
     help="Learning rate for newly added Dual-Head SACM blocks (default: 1e-4)"
 )
 
-# [OPT] Lịch học & ổn định huấn luyện
+# Lịch học & ổn định huấn luyện
 parser.add_argument('--freeze_epochs', default=1, type=int,
                     help='Số epoch đầu chỉ train SACM (phần pretrained đứng yên)')
 parser.add_argument('--warmup_steps', default=1000, type=int,
@@ -145,27 +133,26 @@ parser.add_argument('--sacm_version', default='v1', choices=['v1', 'v2'],
                     help='v1 = SACM gốc (nhân C^i) | v2 = SACM+ (cộng logit mask + F_dec + prior R_hat)')
 parser.add_argument('--sacm_mask_lr', default=1e-4, type=float,
                     help='[v2] Learning rate riêng cho head_mask (3B dạng cộng logit)')
-# [THÊM MỚI - ablation SACM]: đối chứng phép toán trong SACM (TH1 chuẩn: mul+add | TH2: mul+mul/mul2 | TH3: add+add)
+# đối chứng phép toán trong SACM (TH1 chuẩn: mul+add | TH2: mul+mul/mul2 | TH3: add+add)
 parser.add_argument('--sacm_sub_mode', default='mul', choices=['mul', 'add'],
                     help='[ablation SACM] nhánh F_R: mul = F_I - alpha*F_R (chuẩn) | add = F_I - (F_R + beta)')
 parser.add_argument('--sacm_mask_mode', default='add', choices=['add', 'mul', 'mul2'],
                     help='[ablation SACM] nhánh mask_e: add = sigmoid(logit+dlogit) (chuẩn) | mul = *sigmoid(dlogit+3) | mul2 = *2*sigmoid(dlogit)')
-# [THÊM MỚI - band_rag]: Hướng B (mask theo dải, IDWT trước Partial Conv), Hướng A (mask + Partial Conv theo dải, IDWT trước BN->ReLU), Hướng C (mask khóa rò rỉ + PConv dải trung/cao)
-# [CODE CŨ GIỮ LẠI BẰNG #]: parser.add_argument('--band_rag_mode', default='none', choices=['none', 'mask', 'mask_pconv'],
+# Hướng B (mask theo dải, IDWT trước Partial Conv), Hướng A (mask + Partial Conv theo dải, IDWT trước BN->ReLU), Hướng C (mask khóa rò rỉ + PConv dải trung/cao)
 parser.add_argument('--band_rag_mode', default='none', choices=['none', 'mask', 'mask_pconv', 'mask_hpconv', 'mask_residual'],
                     help='[band_rag] none = BandSACM chuẩn | mask = Hướng B | mask_pconv = Hướng A | mask_hpconv = Hướng C | mask_residual = Hướng B + residual theo M̂ sau partial conv')
 parser.add_argument('--band_rag_lr', default=1e-4, type=float,
                     help='[band_rag] Learning rate cho nhánh BandRAGBranch (mặt nạ / PConv theo dải)')
 parser.add_argument('--taware_lam', default=1.0, type=float,
                     help='Trọng số vùng phản xạ mạnh trong t_aware (1.0 = như cũ)')
-# [STAGE 1]: G_R lai CNN + Transformer
+# G_R lai CNN + Transformer
 parser.add_argument('--use_tb', type=str2bool, default=False,
                     help='Bật khối Transformer (Restormer) ở tầng 1/8 và 1/16 của G_R')
 parser.add_argument('--tb_lr', default=1e-4, type=float,
                     help='Learning rate riêng cho khối Transformer của G_R')
 parser.add_argument('--tb_blocks', default=1, type=int,
                     help='Số khối Transformer ở mỗi tầng')
-# [v4]: tiên nghiệm ngữ nghĩa từ backbone pretrain ImageNet (đóng băng)
+# tiên nghiệm ngữ nghĩa từ backbone pretrain ImageNet (đóng băng)
 parser.add_argument('--use_prior', type=str2bool, default=False,
                     help='Bật nhánh tiên nghiệm ngữ nghĩa (backbone pretrain ImageNet, đóng băng)')
 parser.add_argument('--prior_where', default='gt', choices=['gt', 'gr', 'both'],
@@ -175,7 +162,7 @@ parser.add_argument('--prior_backbone', default='maxvit', choices=['maxvit', 'co
 parser.add_argument('--prior_lr', default=1e-4, type=float, help='Learning rate cho adapter của nhánh tiên nghiệm')
 parser.add_argument('--prior_weights', default='',
                     help='Đường dẫn file trọng số backbone (khi Kaggle tắt Internet). Rỗng = timm tự tải')
-# [v5]: GIC - hiệu chỉnh cường độ toàn cục ở đầu ra G_T
+# GIC - hiệu chỉnh cường độ toàn cục ở đầu ra G_T
 parser.add_argument('--use_gic', type=str2bool, default=False,
                     help='Bật GIC: T̂ = clamp(a·T̂ + b) với a, b học theo thống kê của I, R̂, T̂')
 parser.add_argument('--gic_lr', default=1e-4, type=float, help='Learning rate cho GIC')
@@ -184,7 +171,7 @@ parser.add_argument('--gic_use_r', type=str2bool, default=True,
 parser.add_argument('--gic_a_range', default=0.2, type=float,
                     help='Biên độ a: a = 1 + range·tanh (0 = chỉ chỉnh độ sáng b)')
 parser.add_argument('--gic_b_range', default=0.1, type=float, help='Biên độ b: b = range·tanh')
-# [v6]: RRM-G - tinh chỉnh biên độ R̂ theo vùng, đặt giữa G_R và G_T
+# RRM-G - tinh chỉnh biên độ R̂ theo vùng, đặt giữa G_R và G_T
 parser.add_argument('--use_rrm', type=str2bool, default=False,
                     help="Bật RRM-G: R̂' = clamp(g(x)·R̂ + b(x)); G_R luôn đóng băng khi bật")
 parser.add_argument('--rrm_stage', default='A', choices=['A', 'B', 'full'],
@@ -201,8 +188,7 @@ parser.add_argument('--check_steps', default=0, type=int,
 parser.add_argument('--rrm_lr', default=2e-4, type=float, help='Learning rate cho RRM')
 parser.add_argument('--rrm_lam_g', default=0.5, type=float, help='Trọng số L_g (giám sát hệ số g theo g*)')
 parser.add_argument('--rrm_lam_r', default=0.1, type=float, help="Trọng số L_R (L1 giữa pool(R̂') và pool(I − T))")
-# [v7]: dữ liệu - phản xạ cục bộ + hiệu ứng kính
-# [v9]: SACM theo dải tần + M̂ điều khiển trong/ngoài
+# dữ liệu - phản xạ cục bộ + hiệu ứng kính
 parser.add_argument('--v9', type=str2bool, default=False, help='[v9] Bật SACM theo dải tần (cần --sacm_version v2)')
 parser.add_argument('--band_cfg', default='3320', type=str, help='[v9] Số dải cho (upy4, upy3, upy2, upy1): 3 = Haar 2 tầng, 2 = 1 tầng, 0 = không chia')
 parser.add_argument('--use_rgain', type=str2bool, default=False, help='[v10] hiệu chỉnh biên độ R̂ theo dải trước G_T')
@@ -244,12 +230,12 @@ parser.add_argument('--use_hfd', type=str2bool, default=False, help='[HF] nhanh 
 parser.add_argument('--hf_lam', default=0.0, type=float, help='[HF] trong so loss cao tan tren R_hat (nhanh syn); 0 = tat')
 parser.add_argument('--hfd_sigma', default=2.0, type=float, help='[HF] sigma Gauss tach cao tan')
 parser.add_argument('--hfd_lr', default=1e-4, type=float, help='[HF] lr cua nhanh cao tan')
-# [v13]: B2 nhánh ngữ nghĩa ConvNeXt-T (đóng băng) song song VGG; B3 đường tắt sâu -> mịn trong decoder
+# B2 nhánh ngữ nghĩa ConvNeXt-T (đóng băng) song song VGG; B3 đường tắt sâu -> mịn trong decoder
 parser.add_argument('--use_sem', type=str2bool, default=False, help='[v13 B2] ConvNeXt-T song song encoder (G_R hai chiều, G_T một chiều)')
 parser.add_argument('--sem_lr', default=1e-4, type=float, help='[v13 B2] lr của bộ hợp nhất / adapter')
 parser.add_argument('--sem_weights', default='', type=str, help='[v13 B2] file trọng số convnext_tiny.fb_in1k (khi Kaggle tắt Internet)')
 parser.add_argument('--use_dsc', type=str2bool, default=False, help='[v13 B3] đường tắt sâu -> mịn trong decoder G_R và G_T')
-# [THÊM MỚI - v13b]: thêm tùy chọn B2-deep, B2-noV, và train_only (2 giai đoạn)
+# thêm tùy chọn B2-deep, B2-noV, và train_only (2 giai đoạn)
 parser.add_argument('--sem_deep', type=str2bool, default=False, help='[v13 B2-deep] dùng thêm stage3 ConvNeXt (1/32): -> x5 và vào pyramid nhánh dọc')
 parser.add_argument('--sem_vertical', type=str2bool, default=True, help='[v13 B2-noV] False = bỏ nhánh dọc của B2 (chỉ giữ trao đổi ngang)')
 parser.add_argument('--train_only', default='', type=str, help='[v13 A] chỉ train các nhóm tham số này (vd: dsc), mọi thứ khác đóng băng')
@@ -260,7 +246,7 @@ parser.add_argument('--syn_cfg', type=str, default='',
                     help='[v12] hieu chinh tong hop, vd "base_sigma=0.5,3;base_scale=0.15,0.8;local_s=0.1,0.6;local_sigma=0,3"')
 parser.add_argument('--glass_atten', type=str2bool, default=False,
                     help='Áp I = a·T + R (a ∈ [0.88, 1.0]) cho phần tổng hợp theo cách gốc')
-# [v8]: RLH - đầu định vị phản xạ trên G_R, M̂ vào SACM+ v2
+# RLH - đầu định vị phản xạ trên G_R, M̂ vào SACM+ v2
 parser.add_argument('--use_rlh', type=str2bool, default=False, help='Bật RLH (cần --sacm_version v2)')
 parser.add_argument('--rlh_lr', default=1e-4, type=float, help='Learning rate cho RLH')
 parser.add_argument('--rlh_lam', default=0.1, type=float, help='Trọng số L_loc')
@@ -281,7 +267,7 @@ parser.add_argument(
     default=4,
     type=int,
     help="Number of workers to load data"
-)   
+)
 
 parser.add_argument(
     '--batch_size',
@@ -321,7 +307,7 @@ def main():
     args = parser.parse_args()
     if args.samples_per_epoch is not None and args.samples_per_epoch <= 0:
         parser.error('--samples_per_epoch must be positive')
-    # [OPT]: cố định seed để hai lần chạy so sánh công bằng
+    # cố định seed để hai lần chạy so sánh công bằng
     import random, numpy as np, torch
     random.seed(args.seed); np.random.seed(args.seed)
     torch.manual_seed(args.seed); torch.cuda.manual_seed_all(args.seed)
@@ -348,10 +334,9 @@ def main():
     print(f"RRM-G (v6)     : {args.use_rrm} | stage: {args.rrm_stage} | lr: {args.rrm_lr} | λ_g: {args.rrm_lam_g} | λ_R: {args.rrm_lam_r}")
     print(f"v7 data        : syn_mode={args.syn_mode} | local_prob={args.local_prob} | glass_atten={args.glass_atten} | local_bg={args.local_bg}")
     print(f"v12 syn_cfg    : {args.syn_cfg or '(mac dinh - ban goc)'}")
-    # [CODE CŨ GIỮ LẠI BẰNG #]: print(f"v13 B2 sem     : {args.use_sem} (lr {args.sem_lr}, weights {args.sem_weights or 'timm tự tải'}) | B3 dsc: {args.use_dsc} (lr {args.dsc_lr})")
     print(f"v13 B2 sem     : {args.use_sem} (lr {args.sem_lr}, weights {args.sem_weights or 'timm tự tải'}) | B3 dsc: {args.use_dsc} (zm={args.dsc_zm}, mgate={args.dsc_mgate}, lr {args.dsc_lr})")
     print(f"v9             : {args.v9} | band_cfg: {args.band_cfg} | band_gate: {args.band_gate} | band_dc: {args.band_dc} | trate: {args.use_trate} | mgate: {args.mgate}")
-    print(f"band_rag       : {args.band_rag_mode} | band_rag_lr: {args.band_rag_lr}")   # [THÊM MỚI - band_rag]
+    print(f"band_rag       : {args.band_rag_mode} | band_rag_lr: {args.band_rag_lr}")
     print(f"v11 độ đậm S   : {args.use_strength} | lr: {args.strength_lr} | λ_S: {args.strength_lam} | "
           f"loss: {args.strength_loss} | norm: {args.strength_norm} | init: {args.strength_init}")
     print(f"v12 cổng sạch  : {args.clean_gate} | gate_lr: {args.gate_lr}")
@@ -365,8 +350,8 @@ def main():
     print(f"Kaggle Guard   : Max runtime = {max_h_str}")
     print(f"Resume file    : {args.resume_file if args.resume_file else 'None'}")
     print("=" * 65)
-    
-    solver = Solver(args) 
+
+    solver = Solver(args)
     solver.train_model()
 
 if __name__ == '__main__':

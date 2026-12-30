@@ -81,13 +81,7 @@ def syn_phys(T, R):
 
 
 # ==============================================================================
-# [v7 - LOCAL]: phản xạ CỤC BỘ giống ảnh thật (đo bằng diag_gr.py):
-#   - synthetic gốc phủ ~54% ảnh, ảnh thật chỉ 4-35%; vùng mạnh < 5% thì G_R chỉ bắt được 0.38 biên độ.
-#   - kính làm tối T ~5% (â ≈ 0.95): T thật (chụp không kính) sáng hơn phần T nằm trong I.
-# Mô hình:  M(x) = 1-3 vùng mềm, tổng diện tích f ∈ [2%, 30%]
-#           R_b  = R mờ (50% sắc nét σ<=1, 50% defocus σ∈[1,4]) + ghost (30%), mũ γ ∈ [0.6, 1]
-#           I    = clip(a·T + s·M⊙R_b, 0, 1),  a ∈ [0.88, 1.0] (ám màu nhẹ theo kênh), s ∈ [0.25, 0.9]
-# Nhãn:     T_gt = T (không nhân a, giống ảnh thật chụp không kính);  R_gt = I − a·T (sau khi clip)
+# phản xạ CỤC BỘ giống ảnh thật (đo bằng diag_gr.py):
 # ==============================================================================
 def _local_mask(h, w, f_min=0.02, f_max=0.30):
     f = np.random.uniform(f_min, f_max)
@@ -103,7 +97,7 @@ def _local_mask(h, w, f_min=0.02, f_max=0.30):
                     np.random.uniform(0, 180), 0, 360, 1.0, -1)
     m = cv2.GaussianBlur(m, (0, 0), np.random.uniform(0.03, 0.12) * min(h, w))
     m = m / (m.max() + 1e-6)
-    if np.random.rand() < 0.3:                      # dốc như khung cửa kính
+    if np.random.rand() < 0.3:  # dốc như khung cửa kính
         if np.random.rand() < 0.5:
             m = m * np.linspace(np.random.uniform(0.2, 0.6), 1.0, w, dtype=np.float32)[None, :]
         else:
@@ -119,16 +113,15 @@ def syn_local(T, R, a_range=(0.88, 1.0), s_range=(0.25, 0.9), bg_prob=0.0, bg_ra
     M = _local_mask(h, w)[..., None]
     if sigma_range is None:
         sigma = np.random.uniform(0.0, 1.0) if np.random.rand() < 0.5 else np.random.uniform(1.0, 4.0)
-    else:                                            # [v12 - hieu chinh]
+    else:
         sigma = np.random.uniform(*sigma_range)
     Rb = cv2.GaussianBlur(R, (0, 0), sigma) if sigma > 0.3 else R.copy()
-    if np.random.rand() < 0.3:                      # ghost do hai mặt kính
+    if np.random.rand() < 0.3:  # ghost do hai mặt kính
         dx, dy = np.random.randint(-10, 11, size=2)
         wg = np.random.uniform(0.2, 0.45)
         Rb = (1 - wg) * Rb + wg * shift_image(Rb, float(dx), float(dy))
     s = np.random.uniform(*s_range)
-    # [v8.1]: phản xạ thật = điểm nóng khu trú + một lớp phản xạ yếu phủ cả ảnh (SIR Solid/Postcard).
-    #         bg_prob > 0: thêm nền yếu s_bg·s (s_bg ∈ bg_range) ngoài vùng M, để G_R không học 'ngoài M thì R = 0'
+    # phản xạ thật = điểm nóng khu trú + một lớp phản xạ yếu phủ cả ảnh (SIR Solid/Postcard).
     bg = np.random.uniform(*bg_range) if np.random.rand() < bg_prob else 0.0
     W = np.maximum(M, bg)
     R_eff = s * W * np.power(np.clip(Rb, 0, 1), np.random.uniform(0.6, 1.0))
@@ -140,16 +133,11 @@ def syn_local(T, R, a_range=(0.88, 1.0), s_range=(0.25, 0.9), bg_prob=0.0, bg_ra
 
 
 # ==============================================================================
-# [ĐỢT 2 - CHUẨN NGUYÊN BẢN 100% CỦA TÁC GIẢ RAGNet (Paper Original)]:
-# - Sử dụng Gaussian blur chuẩn (sigma in [2.0, 5.0], kernel 11x11)
-# - Blending tuyến tính trực tiếp M = T + R_blur
-# - Overexposure Control hệ số 1.3x
-# - Mục tiêu: Tối ưu hoá PSNR trên SIR-Postcard & SIR-Solid, đưa Average PSNR vượt 24.90 dB
+# Sử dụng Gaussian blur chuẩn (sigma in [2.0, 5.0], kernel 11x11)
 # ==============================================================================
-# [v7]: đổi tên hàm tổng hợp v6 thành _syn_base; hàm syn mới (cuối file) gọi lại nó
-# [CODE CŨ GIỮ LẠI BẰNG #]: def syn(input1, input2, mode='original', **kwargs):
+# đổi tên hàm tổng hợp v6 thành _syn_base; hàm syn mới (cuối file) gọi lại nó
 def _syn_base(input1, input2, mode='original', **kwargs):
-    # [v6 - phys]: 70% mẫu dùng mô hình vật lý, 30% giữ cách gốc
+    # 70% mẫu dùng mô hình vật lý, 30% giữ cách gốc
     if mode == 'phys' and random.random() < kwargs.get('phys_p', 0.7):
         return syn_phys(input1, input2)
     # 1. Chuẩn hóa về [0, 1]
@@ -157,7 +145,6 @@ def _syn_base(input1, input2, mode='original', **kwargs):
     input2 = np.float32(input2) / 255.0
 
     # 2. Gaussian Blur nguyên bản của tác giả RAGNet:
-    # [v12 - hieu chinh]: base_sigma / base_scale doc tu kwargs; mac dinh giu nguyen ban goc (2-5, khong scale)
     sig_lo, sig_hi = kwargs.get('base_sigma', (2.0, 5.0))
     sigma = random.uniform(sig_lo, sig_hi)
     if sigma > 0.3:
@@ -171,9 +158,7 @@ def _syn_base(input1, input2, mode='original', **kwargs):
         # log-uniform: nhieu mau yeu, it mau manh - giong phan bo that
         R_blur = R_blur * float(np.exp(random.uniform(np.log(sc[0]), np.log(sc[1]))))
 
-    # [v6 - spatial]: phản xạ mạnh/yếu THEO VÙNG như ảnh thật (kính chỉ phản chiếu mạnh ở một số chỗ).
-    # Bản gốc cộng R_blur đều cả ảnh -> G_R không bao giờ gặp "vùng mạnh cục bộ" -> RRM không học được g(x).
-    # Với xác suất spatial_p: nhân R_blur với bản đồ cường độ mượt α(x) ∈ [a_min, a_max].
+    # phản xạ mạnh/yếu THEO VÙNG như ảnh thật (kính chỉ phản chiếu mạnh ở một số chỗ).
     alpha = None
     if mode == 'spatial' and random.random() < kwargs.get('spatial_p', 0.7):
         alpha = spatial_alpha(R_blur.shape[0], R_blur.shape[1])[..., None]
@@ -182,8 +167,7 @@ def _syn_base(input1, input2, mode='original', **kwargs):
     # 3. Hòa trộn tuyến tính
     M_ = input1 + R_blur
 
-    # [v6 - spatial]: cháy sáng chỉ xảy ra nơi phản xạ mạnh -> trừ CỤC BỘ theo α
-    # (trừ đều cả ảnh như bản gốc sẽ xoá sạch các vùng phản xạ yếu, mất tính "theo vùng")
+    # cháy sáng chỉ xảy ra nơi phản xạ mạnh -> trừ CỤC BỘ theo α
     if alpha is not None and np.max(M_) > 1:
         m = M_[M_ > 1]
         m = (np.mean(m) - 1) * 1.3
@@ -201,76 +185,6 @@ def _syn_base(input1, input2, mode='original', **kwargs):
     return np.float32(input1), np.float32(R_blur), np.float32(M_)
 
 
-# ==============================================================================
-# [ĐỢT 1 ĐÃ CHẠY THÀNH CÔNG - ĐƯỢC GIỮ LẠI BẰNG DẤU # - KHÔNG XOÁ]:
-# Thành tích Đợt 1:
-#   - Real20 tăng vọt từ 22.95 dB lên 24.25 dB (+1.31 dB)
-#   - SSIM toàn cục đạt 0.8888 (vượt baseline tác giả 0.8856)
-# Động cơ đa chế độ (Ghost Reflection + Defocus + Soft Diffuse Glare):
-# ==============================================================================
-# def syn(input1, input2, mode='original', **kwargs):
-#     # 1. Chuẩn hóa về [0, 1]
-#     input1 = np.float32(input1) / 255.0
-#     input2 = np.float32(input2) / 255.0
-# 
-#     mode = random.random()
-# 
-#     if mode < 0.55:
-#         # Chế độ 1 (55%): Defocus thông thường (Gaussian blur chuẩn SIR^2, sigma 1.5 - 5.0)
-#         sigma = random.uniform(1.5, 5.0)
-#         R_blur = cv2.GaussianBlur(input2, (11, 11), sigma)
-#         atten = random.uniform(0.75, 1.0)
-#         R_blur = R_blur * atten
-# 
-#     elif mode < 0.85:
-#         # Chế độ 2 (30%): Energy-Conserving Ghost Reflection (kính 2 lớp)
-#         sigma = random.uniform(1.5, 4.0)
-#         ksize = int(round(sigma * 4)) | 1
-#         if ksize < 5:
-#             ksize = 5
-#         R_main = cv2.GaussianBlur(input2, (ksize, ksize), sigma)
-# 
-#         # Dịch chuyển bóng ma thứ hai (-7 đến +7 px, tránh dx=dy=0)
-#         dx = random.choice([-7, -6, -5, -4, -3, 3, 4, 5, 6, 7])
-#         dy = random.choice([-7, -6, -5, -4, -3, 3, 4, 5, 6, 7])
-#         R_ghost = shift_image(R_main, dx, dy)
-#         R_ghost = cv2.GaussianBlur(R_ghost, (5, 5), 1.2)
-# 
-#         # Tổ hợp lồi bảo toàn 100% năng lượng
-#         w_ghost = random.uniform(0.18, 0.35)
-#         atten = random.uniform(0.75, 1.0)
-#         R_blur = atten * ((1.0 - w_ghost) * R_main + w_ghost * R_ghost)
-#         R_blur = np.clip(R_blur, 0, 1)
-# 
-#     else:
-#         # Chế độ 3 (15%): Soft Diffuse Glare
-#         sigma = random.uniform(5.0, 9.0)
-#         ksize = int(round(sigma * 3)) | 1
-#         if ksize > 31:
-#             ksize = 31
-#         R_blur = cv2.GaussianBlur(input2, (ksize, ksize), sigma)
-#         atten = random.uniform(0.65, 0.90)
-#         R_blur = R_blur * atten
-# 
-#     # 2. Hòa trộn tuyến tính
-#     M_ = input1 + R_blur
-# 
-#     # 3. Xử lý cháy sáng (Overexposure Control) chuẩn RAGNet 1.3x
-#     if np.max(M_) > 1:
-#         m = M_[M_ > 1]
-#         m = (np.mean(m) - 1) * 1.3
-#         R_blur = np.clip(R_blur - m, 0, 1)
-#         M_ = np.clip(R_blur + input1, 0, 1)
-# 
-#     return np.float32(input1), np.float32(R_blur), np.float32(M_)
-
-
-# ==============================================================================
-# [v7]: hàm syn mới - giữ nguyên mọi chế độ cũ, thêm:
-#   mode='local'     : 100% phản xạ cục bộ (syn_local)
-#   mode='mix_local' : xác suất local_prob dùng syn_local, còn lại dùng cách gốc ('original')
-#   glass_atten=True : áp I = a·T + R cho mẫu KHÔNG phải local (local đã có sẵn hiệu ứng kính)
-# ==============================================================================
 def syn(input1, input2, mode='original', **kwargs):
     if mode in ('local', 'mix_local'):
         p = 1.0 if mode == 'local' else kwargs.get('local_prob', 0.5)
@@ -283,15 +197,13 @@ def syn(input1, input2, mode='original', **kwargs):
     if kwargs.get('glass_atten', False):
         a = np.random.uniform(0.88, 1.0) * np.random.uniform(0.97, 1.0, size=3).astype(np.float32)
         aT = T * a[None, None, :]
-        I = np.clip(I - (T - aT), 0.0, 1.0)       # I' = I − (1 − a)·T
-        R = np.clip(I - aT, 0.0, 1.0)             # R' = I' − a·T
+        I = np.clip(I - (T - aT), 0.0, 1.0)  # I' = I − (1 − a)·T
+        R = np.clip(I - aT, 0.0, 1.0)  # R' = I' − a·T
     return np.float32(T), np.float32(R), np.float32(I)
 
 
 # ==============================================================================
-# [v12 - hieu chinh]: doc chuoi cau hinh tong hop tu dong lenh
-#   "base_sigma=0.5,3;base_scale=0.15,0.8;local_s=0.1,0.6;local_sigma=0,3"
-#   Chuoi rong -> {} -> giu nguyen hanh vi cu.
+# doc chuoi cau hinh tong hop tu dong lenh
 # ==============================================================================
 def parse_syn_cfg(txt):
     out = {}

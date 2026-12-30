@@ -1,12 +1,5 @@
 # ==============================================================================
-# [CẢI TIẾN STAGE 1 - G_R LAI CNN + TRANSFORMER]
 # Khối Transformer kiểu Restormer (Zamir et al., CVPR 2022), dùng cho tầng sâu của G_R.
-#   - MDTA : attention theo KÊNH (C x C) thay vì theo pixel (HW x HW)
-#            -> chi phí tuyến tính theo kích thước ảnh, vừa GPU 12-16 GB.
-#            Q, K, V được lấy qua DWConv 3x3 -> có cả ngữ cảnh cục bộ.
-#   - GDFN : feed-forward có cổng, dùng DWConv 3x3.
-#   - GlobalContextBlock: x = x + gamma * TB(x), gamma (theo kênh) khởi tạo = 0
-#            -> lúc bắt đầu, G_R khớp tuyệt đối với bản gốc (giữ pretrain).
 # ==============================================================================
 import torch
 import torch.nn as nn
@@ -47,7 +40,7 @@ class MDTA(nn.Module):
         v = v.reshape(b, self.num_heads, c // self.num_heads, h * w)
         q = F.normalize(q, dim=-1)
         k = F.normalize(k, dim=-1)
-        attn = (q @ k.transpose(-2, -1)) * self.temperature      # (b, heads, c/h, c/h)
+        attn = (q @ k.transpose(-2, -1)) * self.temperature  # (b, heads, c/h, c/h)
         attn = attn.softmax(dim=-1)
         out = (attn @ v).reshape(b, c, h, w)
         return self.proj(out)

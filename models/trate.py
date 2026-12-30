@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# *- coding: utf-8 -*-
 """
 [v9gT] Transmission-rate-aware prompt (ý tưởng TAPG của RDNet, CVPR 2025) cho decoder G_T.
 
@@ -13,14 +13,14 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-A_RANGE = 0.5      # a = 1 + 0.5·tanh(.)  ∈ (0.5, 1.5)
-B_RANGE = 0.5      # b = 0.5·tanh(.)      ∈ (-0.5, 0.5)
+A_RANGE = 0.5  # a = 1 + 0.5·tanh(.) ∈ (0.5, 1.5)
+B_RANGE = 0.5  # b = 0.5·tanh(.) ∈ (-0.5, 0.5)
 
 
 def tr_label(I, T, size=64):
     """Nhãn (a_c, b_c): khớp bình phương nhỏ nhất I ≈ a·T + b từng kênh trên ảnh đã thu nhỏ (lọc thấp). (B, 6)"""
     with torch.no_grad():
-        i = F.adaptive_avg_pool2d(I, size).flatten(2)          # (B, 3, N)
+        i = F.adaptive_avg_pool2d(I, size).flatten(2)  # (B, 3, N)
         t = F.adaptive_avg_pool2d(T, size).flatten(2)
         mi, mt = i.mean(-1), t.mean(-1)
         cov = ((i - mi[..., None]) * (t - mt[..., None])).mean(-1)
@@ -41,8 +41,8 @@ class TRate(nn.Module):
         self.heads = nn.ModuleList([nn.Linear(hid, 2 * c) for c in out_chs])
         for h in self.heads:
             nn.init.zeros_(h.weight); nn.init.zeros_(h.bias)
-        self.last_params = None      # (B, 6) dự đoán (có gradient) -> loss nhãn
-        self.stats = None            # (|γ| tb, |β| tb) để log
+        self.last_params = None  # (B, 6) dự đoán (có gradient) -> loss nhãn
+        self.stats = None  # (|γ| tb, |β| tb) để log
 
     def estimate(self, I):
         x = F.interpolate(I, size=(128, 128), mode='bilinear', align_corners=False)
@@ -55,7 +55,7 @@ class TRate(nn.Module):
         """Trả về danh sách (γ, β) cho từng khối decoder (theo thứ tự upy1..upy4)."""
         p = self.estimate(I)
         self.last_params = p
-        q = torch.cat([p[:, :3] - 1.0, p[:, 3:]], dim=1).detach()   # tách gradient: est chỉ học từ nhãn
+        q = torch.cat([p[:, :3] - 1.0, p[:, 3:]], dim=1).detach()  # tách gradient: est chỉ học từ nhãn
         h = self.mlp(q)
         out, gs, bs = [], [], []
         for head in self.heads:

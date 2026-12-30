@@ -19,15 +19,15 @@ cfgs = {
     'E': [64, 64, 'M', 128, 128, 'M', 256, 256, 256, 256, 'M', 512, 512, 512, 512, 'M', 512, 512, 512, 512],
 }
 
-        
+
 class VGG(nn.Module):
     def __init__(self,features):
         super(VGG, self).__init__()
         self.features = features
-        
+
     def forward(self, x):
         x = self.features(x)
-        
+
 def _vgg(arch, cfg, batch_norm, pretrained, progress, **kwargs):
     model = VGG(make_layers(cfgs[cfg], batch_norm=batch_norm), **kwargs)
     return model
